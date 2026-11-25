@@ -1,0 +1,89 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Calendar, MapPin, User, ListChecks } from "lucide-react";
+import { Banner } from "@/components/cards/Cards";
+import { Section } from "@/components/ui/Section";
+import { fetchOne, fetchRows } from "@/lib/data";
+import type { EventRow } from "@/types";
+import { eventStatus, formatDate } from "@/lib/utils";
+import { getUser } from "@/lib/supabase/auth";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { RegisterForm } from "@/features/events/RegisterForm";
+import { ButtonLink } from "@/components/ui/Button";
+
+type Params = { slug: string };
+
+export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  const { slug } = await params;
+  const e = await fetchOne<EventRow>("events", "slug", slug, { status: "published" });
+  if (!e) return { title: "Event" };
+  return { title: e.title, description: e.description?.slice(0, 160), openGraph: { title: e.title, images: e.banner_url ? [e.banner_url] : [] } };
+}
+
+export default async function EventPage({ params }: { params: Promise<Params> }) {
+  const { slug } = await params;
+  const e = await fetchOne<EventRow>("events", "slug", slug, { status: "published" });
+  if (!e) notFound();
+
+  const status = eventStatus(e.starts_at, e.ends_at);
+  const deadlinePassed = e.registration_deadline ? new Date(e.registration_deadline) < new Date() : status !== "Upcoming";
+  const user = isSupabaseConfigured() ? await getUser() : null;
+  let registered = false; let full = false; let defaults = {};
+  if (user) {
+    const supabase = await createClient();
+    const [{ data: reg }, { data: prof }, { data: n }] = await Promise.all([
+      supabase.from("event_registrations").select("id").eq("event_id", e.id).eq("user_id", user.id).maybeSingle(),
+      supabase.from("profiles").select("full_name,college_email,phone,branch,year").eq("id", user.id).maybeSingle(),
+      e.capacity ? supabase.rpc("event_registration_count", { p_event_id: e.id }) : Promise.resolve({ data: 0 }),
+    ]);
+    registered = Boolean(reg);
+    full = Boolean(e.capacity && typeof n === "number" && n >= e.capacity);
+    defaults = { fullName: prof?.full_name ?? "", email: prof?.college_email ?? user.email ?? "", phone: prof?.phone ?? "", branch: prof?.branch ?? "", year: prof?.year ? String(prof.year) : "" };
+  }
+  const { rows: docs } = await fetchRows<{ id: string; title: string; url: string }>("event_documents", { eq: { event_id: e.id } });
+  const { rows: photos } = await fetchRows<{ id: string; url: string; caption: string | null }>("gallery_media", { eq: { event_id: e.id }, limit: 6 });
+
+  return (
+    <>
+      <div className="bg-navy"><Banner src={e.banner_url} alt={`${e.title} banner`} className="mx-auto max-h-[420px] max-w-7xl" /></div>
+      <Section tone="white">
+        <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
+          <div>
+            <p className="text-sm font-semibold text-brand">{e.category} &middot; {status}{e.is_demo ? " &middot; Demo content" : ""}</p>
+            <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{e.title}</h1>
+            <dl className="mt-6 grid gap-3 text-sm text-slate-700 sm:grid-cols-2">
+              <Info icon={Calendar} label="When">{formatDate(e.starts_at, true)}{e.ends_at ? ` to ${formatDate(e.ends_at, true)}` : ""}</Info>
+              <Info icon={MapPin} label="Where">{e.venue ?? "To be announced"}{e.meeting_url && <> &middot; <a className="text-brand underline" href={e.meeting_url} target="_blank" rel="noopener noreferrer">Meeting link</a></>}</Info>
+              {e.speaker_name && <Info icon={User} label="Speaker">{e.speaker_name}</Info>}
+              {e.eligibility && <Info icon={ListChecks} label="Eligibility">{e.eligibility}</Info>}
+            </dl>
+            {e.description && <div className="mt-8 whitespace-pre-line leading-relaxed text-slate-700">{e.description}</div>}
+            {e.speaker_bio && <><h2 className="mt-10 text-xl font-extrabold">About the speaker</h2><p className="mt-2 text-slate-700">{e.speaker_bio}</p></>}
+            {docs.length > 0 && <><h2 className="mt-10 text-xl font-extrabold">Related documents</h2><ul className="mt-3 space-y-2">{docs.map((d) => <li key={d.id}><a className="text-brand underline" href={d.url} target="_blank" rel="noopener noreferrer">{d.title}</a></li>)}</ul></>}
+            {e.recap && <><h2 className="mt-10 text-xl font-extrabold">Event recap</h2><p className="mt-2 whitespace-pre-line text-slate-700">{e.recap}</p></>}
+            {photos.length > 0 && <><h2 className="mt-10 text-xl font-extrabold">Event gallery</h2><ul className="mt-3 grid grid-cols-3 gap-2">{photos.map((p) => <li key={p.id}><Link href="/gallery"><span className="sr-only">{p.caption}</span><div className="aspect-square rounded-lg bg-cover bg-center" style={{ backgroundImage: `url(${p.url})` }} /></Link></li>)}</ul></>}
+          </div>
+          <aside className="lg:sticky lg:top-28 lg:self-start">
+            <div className="rounded-xl border border-line bg-surface p-6">
+              <h2 className="font-heading text-xl font-extrabold">Registration</h2>
+              <p className="mt-1 text-sm text-slate-600">{e.registration_deadline ? `Closes ${formatDate(e.registration_deadline, true)}` : "Open until the event starts"}</p>
+              <div className="mt-5">
+                {status === "Completed" ? <p className="text-sm text-slate-700">This event has ended.</p>
+                : registered ? <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">You are registered for this event. <Link className="underline" href="/dashboard/registrations">View in dashboard</Link></p>
+                : deadlinePassed ? <p className="text-sm text-slate-700">Registration has closed.</p>
+                : full ? <p className="text-sm text-slate-700">This event is full.</p>
+                : !user ? <ButtonLink href={`/login?next=/events/${slug}`} className="w-full">Log in to register</ButtonLink>
+                : <RegisterForm eventId={e.id} defaults={defaults} />}
+              </div>
+            </div>
+          </aside>
+        </div>
+      </Section>
+    </>
+  );
+}
+
+function Info({ icon: Icon, label, children }: { icon: React.ComponentType<{ className?: string }>; label: string; children: React.ReactNode }) {
+  return <div className="flex gap-3"><Icon className="mt-0.5 h-4 w-4 shrink-0 text-brand" /><div><dt className="font-semibold">{label}</dt><dd>{children}</dd></div></div>;
+}

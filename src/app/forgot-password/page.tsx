@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { Container } from "@/components/ui/Section";
+import { AuthForm } from "@/features/auth/AuthForm";
+import { safeNext } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Reset your password", robots: { index: false } };
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
+  const sp = await searchParams;
+  return (
+    <Container className="py-16">
+      <div className="mx-auto max-w-md rounded-xl border border-line bg-white p-6 sm:p-8">
+        <h1 className="mb-6 text-2xl font-extrabold">Reset your password</h1>
+        {sp.error === "forbidden" && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">This account does not have admin access.</p>}
+        <AuthForm mode="forgot" next={safeNext(sp.next)}  />
+      </div>
+    </Container>
+  );
+}
