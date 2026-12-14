@@ -10,6 +10,10 @@
     --accent: #c9f558;
     --sky: #c6c9ff;
     --hair: #d4d7d6;
+    --color-background: #f5f2ea;
+    --color-foreground: #0f1f1a;
+    --color-card: #ffffff;
+    --color-muted-foreground: #52605b;
     --text-heading: clamp(1.75rem, 3vw, 2.25rem);
     --text-body: 1.0625rem;
     --text-sm: 0.875rem;
