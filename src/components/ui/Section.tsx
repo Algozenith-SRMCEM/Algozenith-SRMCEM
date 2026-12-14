@@ -26,8 +26,8 @@ export function SectionHeading({ title, text, dark, action }: {
   return (
     <div className="mb-10 flex flex-wrap items-end justify-between gap-4 sm:mb-12">
       <div className="max-w-2xl">
-        <h2 className="text-[var(--text-heading)] font-extrabold leading-[1.1] tracking-[-0.025em]">{title}</h2>
-        {text && <p className={cn("mt-3 text-base leading-relaxed", dark ? "text-slate-300" : "text-slate-600")}>{text}</p>}
+        <h2 className="text-[var(--text-heading)] font-extrabold leading-[1.1] tracking-[-0.02em]">{title}</h2>
+        {text && <p className={cn("mt-3 text-base leading-relaxed", dark ? "text-slate-300" : "text-mute")}>{text}</p>}
       </div>
       {action}
     </div>
@@ -36,10 +36,10 @@ export function SectionHeading({ title, text, dark, action }: {
 
 export function PageHeader({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
   return (
-    <header className="bg-navy py-14 text-white sm:py-16">
+    <header className="border-b border-line bg-surface py-14 text-ink sm:py-16">
       <Container>
         <h1 className="text-4xl font-extrabold sm:text-5xl">{title}</h1>
-        {text && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-300">{text}</p>}
+        {text && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-mute">{text}</p>}
         {children}
       </Container>
     </header>
@@ -48,9 +48,9 @@ export function PageHeader({ title, text, children }: { title: string; text?: st
 
 export function EmptyState({ title, text, action }: { title: string; text: string; action?: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-      <p className="font-heading text-lg font-bold">{title}</p>
-      <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">{text}</p>
+    <div className="rounded-none border border-ink bg-white p-10 text-center shadow-brutal-lg">
+      <p className="font-heading text-lg font-bold text-ink">{title}</p>
+      <p className="mx-auto mt-2 max-w-md text-sm text-mute">{text}</p>
       {action && <div className="mt-5 flex justify-center">{action}</div>}
     </div>
   );

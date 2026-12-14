@@ -4,16 +4,28 @@
 
 @layer base {
   :root {
-    --text-heading: clamp(1.875rem, 3vw, 2.5rem);
-    --text-body: 1rem;
+    --paper: #f5f2ea;
+    --surface: #ffffff;
+    --ink: #0f1f1a;
+    --accent: #c9f558;
+    --sky: #c6c9ff;
+    --hair: #d4d7d6;
+    --text-heading: clamp(1.75rem, 3vw, 2.25rem);
+    --text-body: 1.0625rem;
     --text-sm: 0.875rem;
-    --ease-expo: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-expo: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   html { scroll-behavior: smooth; }
-  body { @apply bg-surface text-ink font-sans antialiased; font-size: var(--text-body); }
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    @apply font-sans antialiased;
+  }
   h1, h2, h3, h4 { @apply font-heading tracking-tight; }
   .tabular-nums { font-variant-numeric: tabular-nums; }
-  :focus-visible { @apply outline-none ring-2 ring-cyan-brand ring-offset-2 ring-offset-transparent; }
+  :focus-visible { @apply outline-none ring-2 ring-ink ring-offset-2 ring-offset-surface; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -21,7 +33,7 @@
 }
 
 @layer components {
-  .input { @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-slate-400 focus:border-brand; }
-  .label { @apply mb-1 block text-sm font-medium text-slate-700; }
-  .field-error { @apply mt-1 text-xs text-red-600; }
+  .input { @apply w-full rounded-none border border-ink bg-white px-3 py-2.5 text-sm text-ink placeholder:text-mute focus:shadow-brutal-sm; }
+  .label { @apply mb-1 block font-ui text-sm font-medium text-ink; }
+  .field-error { @apply mt-1 text-xs text-red-700; }
 }

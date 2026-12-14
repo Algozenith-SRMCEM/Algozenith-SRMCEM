@@ -4,15 +4,15 @@ import { cn } from "@/lib/utils";
 type Variant = "primary" | "secondary" | "ghost" | "dark" | "danger";
 
 const styles: Record<Variant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-dark",
-  secondary: "border border-line bg-white text-ink hover:border-brand hover:text-brand",
-  dark: "border border-white/20 text-white hover:bg-white/10",
-  ghost: "text-brand hover:bg-brand/10",
-  danger: "bg-red-600 text-white hover:bg-red-700",
+  primary: "border border-ink bg-brand text-ink shadow-brutal-sm hover:bg-brand-dark hover:shadow-brutal",
+  secondary: "border border-ink bg-white text-ink shadow-brutal-sm hover:bg-surface hover:shadow-brutal",
+  dark: "border border-ink bg-navy text-white shadow-brutal-sm hover:bg-navy-2 hover:shadow-brutal",
+  ghost: "text-ink hover:bg-brand/40",
+  danger: "border border-ink bg-red-600 text-white shadow-brutal-sm hover:bg-red-700",
 };
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-[background-color,border-color,color] duration-200 ease-expo disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-none px-5 py-2.5 font-ui text-sm font-semibold transition-[transform,box-shadow,background-color,color] duration-200 ease-expo disabled:cursor-not-allowed disabled:opacity-60";
 
 export function buttonClass(variant: Variant = "primary", className?: string) {
   return cn(base, styles[variant], className);

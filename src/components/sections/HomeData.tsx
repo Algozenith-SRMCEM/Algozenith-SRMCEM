@@ -58,10 +58,10 @@ export async function Achievements() {
     <Section tone="dark2">
       <SectionHeading dark title="Chapter achievements" text="Verified results from SRMCEM students." />
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <article className="relative flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-2xl bg-navy-card p-8">
+        <article className="relative flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-none border border-white/25 bg-navy-card p-8">
           {featured.photo_url && <Image src={featured.photo_url} alt={featured.student_name ?? ""} fill sizes="60vw" className="object-cover opacity-40" />}
           <div className="relative">
-            {featured.org_name && <p className="text-sm font-semibold text-cyan-brand">{featured.org_name}</p>}
+            {featured.org_name && <p className="font-ui text-sm font-semibold text-brand">{featured.org_name}</p>}
             <h3 className="mt-1 text-2xl font-extrabold">{featured.title}</h3>
             <p className="mt-2 text-slate-300">{featured.description}</p>
             {featured.student_name && <p className="mt-3 text-sm font-semibold">{featured.student_name}</p>}
@@ -69,8 +69,8 @@ export async function Achievements() {
         </article>
         <ul className="grid gap-4">
           {rest.map((a) => (
-            <li key={a.id} className="flex gap-4 rounded-xl border border-white/10 bg-navy-card p-4">
-              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-navy-2">{a.photo_url && <Image src={a.photo_url} alt="" fill sizes="80px" className="object-cover" />}</div>
+            <li key={a.id} className="flex gap-4 rounded-none border border-white/20 bg-navy-card p-4">
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-none bg-navy-2">{a.photo_url && <Image src={a.photo_url} alt="" fill sizes="80px" className="object-cover" />}</div>
               <div><h3 className="font-bold leading-snug">{a.title}</h3><p className="mt-1 text-sm text-slate-300">{a.student_name}{a.org_name ? `, ${a.org_name}` : ""}</p></div>
             </li>
           ))}
@@ -104,7 +104,7 @@ export async function GalleryPreview() {
       <SectionHeading title="From the gallery" action={<ButtonLink href="/gallery" variant="secondary">Open gallery</ButtonLink>} />
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {rows.map((m) => (
-          <li key={m.id} className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-200">
+          <li key={m.id} className="group relative aspect-[4/3] overflow-hidden rounded-none border border-ink bg-surface shadow-brutal-sm">
             <Image src={m.url} alt={m.caption ?? "Chapter event photo"} fill sizes="(min-width:768px) 33vw, 50vw" className="object-cover transition-transform duration-300 ease-expo group-hover:scale-[1.03]" loading="lazy" />
           </li>
         ))}

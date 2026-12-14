@@ -63,22 +63,13 @@ export function Hero() {
   const active = tracks.find((t) => t.id === activeId) ?? tracks[0];
 
   return (
-    <section className="relative overflow-hidden bg-navy pt-32 pb-20 text-white sm:pt-40 sm:pb-28">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_-10%,rgba(37,99,235,0.28),transparent_70%),radial-gradient(ellipse_50%_40%_at_80%_20%,rgba(6,182,212,0.14),transparent_70%)]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_30%,black,transparent)]"
-      />
-
+    <section className="relative overflow-hidden border-b border-line bg-surface pt-32 pb-20 text-ink sm:pt-40 sm:pb-24">
       <Container className="relative">
         <div className="mx-auto max-w-5xl text-center">
-          <h1 className="text-[clamp(2.85rem,7.2vw,6.25rem)] font-extrabold leading-[0.95] tracking-[-0.035em] text-white">
+          <h1 className="text-[clamp(2.85rem,7vw,5.5rem)] font-extrabold leading-[0.98] tracking-[-0.02em] text-ink">
             Your Tech Journey Starts Here.
           </h1>
-          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-ink/80 sm:text-lg">
             Learn DSA, build real-world software, and compete alongside SRMCEM peers from day one.
           </p>
           <div className="mt-9 flex justify-center">
@@ -88,11 +79,11 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="mx-auto mt-14 max-w-5xl overflow-hidden rounded-2xl border border-white/10 bg-navy-2/90 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.75)] backdrop-blur-sm sm:mt-16">
+        <div className="mx-auto mt-14 max-w-5xl overflow-hidden rounded-none border border-ink bg-white shadow-brutal-lg sm:mt-16">
           <div
             role="tablist"
             aria-label="Chapter learning tracks"
-            className="flex overflow-x-auto border-b border-white/10 bg-white/[0.02]"
+            className="flex overflow-x-auto border-b border-ink bg-surface font-ui"
           >
             {tracks.map((track) => {
               const selected = track.id === active.id;
@@ -103,10 +94,10 @@ export function Hero() {
                   aria-selected={selected}
                   onClick={() => setActiveId(track.id)}
                   className={cn(
-                    "shrink-0 border-b-2 px-5 py-3.5 text-sm font-medium transition-colors duration-200 ease-expo",
+                    "shrink-0 border-r border-line px-5 py-3.5 text-sm font-semibold transition-colors duration-150",
                     selected
-                      ? "border-cyan-brand bg-white/[0.04] text-white"
-                      : "border-transparent text-slate-400 hover:text-slate-200",
+                      ? "bg-brand text-ink"
+                      : "bg-transparent text-mute hover:bg-white hover:text-ink",
                   )}
                 >
                   {track.label}
@@ -121,17 +112,17 @@ export function Hero() {
             className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_1.15fr] lg:items-center"
           >
             <div>
-              <h2 className="text-xl font-bold text-white sm:text-2xl">{active.label}</h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">{active.summary}</p>
+              <h2 className="text-2xl font-bold text-ink">{active.label}</h2>
+              <p className="mt-3 text-base leading-relaxed text-mute">{active.summary}</p>
               <Link
                 href={active.href}
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-brand transition-colors duration-200 hover:text-white"
+                className="mt-5 inline-flex items-center gap-1.5 font-ui text-sm font-semibold text-ink underline decoration-2 underline-offset-4 transition-colors duration-150 hover:bg-brand"
               >
                 Open track <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
-            <div className="overflow-hidden rounded-xl border border-white/10 bg-navy p-4 sm:p-5">
-              <pre className="overflow-x-auto font-mono text-[13px] leading-6 text-slate-300">
+            <div className="overflow-hidden rounded-none border border-ink bg-navy p-4 shadow-brutal-sm sm:p-5">
+              <pre className="overflow-x-auto font-mono text-[13px] leading-6 text-slate-200">
                 <code>{active.snippet}</code>
               </pre>
             </div>

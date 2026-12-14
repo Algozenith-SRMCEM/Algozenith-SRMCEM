@@ -15,13 +15,13 @@ export function AboutIntro() {
     <Section tone="white">
       <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-start">
         <div>
-          <h2 className="text-[var(--text-heading)] font-extrabold leading-[1.1] tracking-[-0.025em]">
+          <h2 className="text-[var(--text-heading)] font-extrabold leading-[1.1] tracking-[-0.02em] text-ink">
             A technical growth platform for SRMCEM students
           </h2>
-          <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-slate-600">
+          <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-mute">
             AlgoZenith is a technology learning platform focused on DSA and development. The SRMCEM Chapter brings that learning philosophy to campus through structured learning, hands-on events, mentorship and competitions.
           </p>
-          <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-slate-600">
+          <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-mute">
             It exists so students can begin in the first year, learn the right tools, build real projects and grow together instead of figuring it all out alone.
           </p>
           <div className="mt-8">
@@ -32,7 +32,7 @@ export function AboutIntro() {
           {pillars.map((t) => (
             <li key={t} className="flex items-center justify-between gap-4 py-5 text-base font-medium leading-relaxed text-ink">
               <span>{t}</span>
-              <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-brand" />
+              <span aria-hidden className="h-2.5 w-2.5 shrink-0 border border-ink bg-brand" />
             </li>
           ))}
         </ul>
@@ -47,8 +47,8 @@ export function Philosophies() {
       <SectionHeading dark title="Four ideas we build on" />
       <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {philosophies.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="border-t border-white/15 pt-6">
-            <Icon className="h-6 w-6 text-cyan-brand" aria-hidden />
+          <li key={title} className="border-t border-white/20 pt-6">
+            <Icon className="h-6 w-6 text-brand" aria-hidden />
             <h3 className="mt-4 text-lg font-bold text-white">{title}</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-300">{text}</p>
           </li>
@@ -62,21 +62,21 @@ export function Domains() {
   return (
     <Section tone="light">
       <SectionHeading title="Pick a learning domain" text="Each domain opens a curated path with topics, resources and practice." />
-      <ul className="divide-y divide-line border-y border-line bg-white/60">
+      <ul className="divide-y divide-line border border-ink bg-white shadow-brutal-lg">
         {domains.map(({ icon: Icon, title, text, href }) => (
           <li key={title}>
             <Link
               href={href}
-              className="group grid items-center gap-4 px-4 py-6 transition-colors duration-200 ease-expo hover:bg-white sm:grid-cols-[auto_1fr_auto] sm:px-6"
+              className="group grid items-center gap-4 px-5 py-6 transition-colors duration-150 hover:bg-surface sm:grid-cols-[auto_1fr_auto] sm:px-6"
             >
               <div className="flex items-center gap-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-surface text-brand transition-colors duration-200 ease-expo group-hover:bg-brand group-hover:text-white">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-none border border-ink bg-surface text-ink transition-colors duration-150 group-hover:bg-brand">
                   <Icon className="h-5 w-5" aria-hidden />
                 </span>
                 <h3 className="text-lg font-bold text-ink">{title}</h3>
               </div>
-              <p className="text-sm leading-relaxed text-slate-600 sm:px-4">{text}</p>
-              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+              <p className="text-sm leading-relaxed text-mute sm:px-4">{text}</p>
+              <span className="inline-flex items-center gap-1.5 font-ui text-sm font-semibold text-ink">
                 Open <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-expo group-hover:translate-x-1" />
               </span>
             </Link>
@@ -89,13 +89,9 @@ export function Domains() {
 
 export function JoinCta() {
   return (
-    <Section tone="dark" className="relative overflow-hidden">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_100%,rgba(37,99,235,0.22),transparent_70%)]"
-      />
-      <div className="relative mx-auto max-w-3xl text-center">
-        <h2 className="text-[var(--text-heading)] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-5xl">
+    <Section tone="dark">
+      <div className="mx-auto max-w-3xl text-center">
+        <h2 className="text-[var(--text-heading)] font-extrabold leading-[1.08] tracking-[-0.02em] sm:text-5xl">
           Your Technical Journey Starts Here.
         </h2>
         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-300">

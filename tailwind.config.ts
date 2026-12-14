@@ -5,20 +5,27 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        navy: { DEFAULT: "#060B16", 2: "#0D1526", card: "#121E33" },
-        brand: { DEFAULT: "#2563EB", dark: "#1D4ED8" },
-        cyan: { brand: "#06B6D4" },
-        surface: "#F7F9FC",
-        ink: "#0F172A",
-        mute: "#64748B",
-        line: "#E2E8F0",
+        navy: { DEFAULT: "#0F1F1A", 2: "#162A24", card: "#1A322B" },
+        brand: { DEFAULT: "#C9F558", dark: "#B7E642" },
+        cyan: { brand: "#C9F558" },
+        sky: { brand: "#C6C9FF" },
+        surface: "#F5F2EA",
+        ink: "#0F1F1A",
+        mute: "#52605B",
+        line: "#D4D7D6",
       },
       fontFamily: {
-        heading: ["var(--font-manrope)", "system-ui", "sans-serif"],
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        heading: ["var(--font-eczar)", "Georgia", "serif"],
+        sans: ["var(--font-mukta)", "system-ui", "sans-serif"],
+        ui: ["var(--font-inter)", "system-ui", "sans-serif"],
+      },
+      boxShadow: {
+        "brutal-sm": "2px 2px 0 #0F1F1A",
+        brutal: "3px 3px 0 #0F1F1A",
+        "brutal-lg": "5px 5px 0 #0F1F1A",
       },
       transitionTimingFunction: {
-        expo: "cubic-bezier(0.22, 1, 0.36, 1)",
+        expo: "cubic-bezier(0.2, 0.8, 0.2, 1)",
       },
     },
   },

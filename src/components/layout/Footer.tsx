@@ -23,7 +23,7 @@ export function Footer({ settings }: { settings: Record<string, string> }) {
             <div className="flex gap-3">
               {socials.map(({ key, label, Icon }) => (
                 <a key={key} href={settings[key]} target="_blank" rel="noopener noreferrer" aria-label={label}
-                  className="grid h-10 w-10 place-items-center rounded-lg border border-white/15 hover:bg-white/10">
+                  className="grid h-10 w-10 place-items-center rounded-none border border-white/25 transition-colors duration-150 hover:border-ink hover:bg-brand hover:text-ink">
                   <Icon className="h-4 w-4" />
                 </a>
               ))}
