@@ -39,7 +39,7 @@ export function StoriesCarousel({ stories }: { stories: Story[] }) {
           {stories.map((t, idx) => (
             <li key={t.id}>
               <button onClick={() => setI(idx)} aria-label={`Show story by ${t.name}`} aria-current={idx === i}
-                className={cn("relative block h-14 w-14 overflow-hidden rounded-full bg-slate-200 transition-all", idx === i ? "ring-2 ring-navy ring-offset-2" : "opacity-60 hover:opacity-100")}>
+                className={cn("relative block h-14 w-14 overflow-hidden rounded-full bg-slate-200 transition-[opacity,box-shadow] duration-200 ease-expo", idx === i ? "ring-2 ring-navy ring-offset-2" : "opacity-60 hover:opacity-100")}>
                 {t.photo_url && <Image src={t.photo_url} alt="" fill sizes="56px" className="object-cover" />}
               </button>
             </li>

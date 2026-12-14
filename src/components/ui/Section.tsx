@@ -24,9 +24,9 @@ export function SectionHeading({ title, text, dark, action }: {
   title: string; text?: string; dark?: boolean; action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-10 flex flex-wrap items-end justify-between gap-4 sm:mb-12">
       <div className="max-w-2xl">
-        <h2 className="text-3xl font-extrabold sm:text-4xl">{title}</h2>
+        <h2 className="text-[var(--text-heading)] font-extrabold leading-[1.1] tracking-[-0.025em]">{title}</h2>
         {text && <p className={cn("mt-3 text-base leading-relaxed", dark ? "text-slate-300" : "text-slate-600")}>{text}</p>}
       </div>
       {action}

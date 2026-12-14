@@ -3,9 +3,16 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --text-heading: clamp(1.875rem, 3vw, 2.5rem);
+    --text-body: 1rem;
+    --text-sm: 0.875rem;
+    --ease-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  }
   html { scroll-behavior: smooth; }
-  body { @apply bg-surface text-ink font-sans antialiased; }
+  body { @apply bg-surface text-ink font-sans antialiased; font-size: var(--text-body); }
   h1, h2, h3, h4 { @apply font-heading tracking-tight; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
   :focus-visible { @apply outline-none ring-2 ring-cyan-brand ring-offset-2 ring-offset-transparent; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }

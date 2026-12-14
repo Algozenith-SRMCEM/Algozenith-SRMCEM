@@ -13,9 +13,19 @@ export function Navbar({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [dropdown, setDropdown] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const ref = useRef<HTMLLIElement>(null);
 
+  const isHome = pathname === "/";
+  const overHero = isHome && !scrolled && !open;
+
   useEffect(() => { setOpen(false); setDropdown(false); }, [pathname]);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   useEffect(() => {
     const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setDropdown(false); };
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setDropdown(false); setOpen(false); } };
@@ -28,25 +38,41 @@ export function Navbar({ signedIn }: { signedIn: boolean }) {
   const cta = signedIn ? { href: "/dashboard", label: "Dashboard" } : { href: "/login", label: "Log in" };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur">
+    <header
+      className={cn(
+        "z-50 transition-[background-color,border-color] duration-200 ease-expo",
+        isHome ? "fixed inset-x-0 top-0" : "sticky top-0",
+        overHero ? "border-b border-transparent bg-transparent" : "border-b border-line bg-white/95 backdrop-blur-md",
+      )}
+    >
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Logo />
+        <Logo dark={overHero} />
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {nav.map((item) =>
               item.children ? (
                 <li key={item.label} ref={ref} className="relative">
-                  <button aria-expanded={dropdown} aria-haspopup="true" onClick={() => setDropdown((v) => !v)}
-                    className={cn("flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium hover:text-brand", active(item.href) ? "text-brand" : "text-slate-700")}>
-                    {item.label}<ChevronDown className={cn("h-4 w-4 transition-transform", dropdown && "rotate-180")} />
+                  <button
+                    aria-expanded={dropdown}
+                    aria-haspopup="true"
+                    onClick={() => setDropdown((v) => !v)}
+                    className={cn(
+                      "flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 ease-expo",
+                      overHero
+                        ? active(item.href) ? "text-white" : "text-slate-300 hover:text-white"
+                        : active(item.href) ? "text-brand" : "text-slate-700 hover:text-brand",
+                    )}
+                  >
+                    {item.label}
+                    <ChevronDown className={cn("h-4 w-4 transition-transform duration-200 ease-expo", dropdown && "rotate-180")} />
                   </button>
                   {dropdown && (
-                    <ul className="absolute left-0 top-full mt-2 w-72 rounded-xl border border-line bg-white p-2 shadow-lg">
+                    <ul className="absolute left-0 top-full mt-2 w-72 rounded-xl border border-line bg-white p-2 text-ink shadow-lg">
                       {item.children.map((c) => (
                         <li key={c.href}>
-                          <Link href={c.href} className="block rounded-lg px-3 py-2.5 hover:bg-surface">
+                          <Link href={c.href} className="block rounded-lg px-3 py-2.5 transition-colors duration-150 hover:bg-surface">
                             <span className="block text-sm font-semibold">{c.label}</span>
-                            <span className="block text-xs text-slate-600">{c.desc}</span>
+                            <span className="block text-sm text-slate-600">{c.desc}</span>
                           </Link>
                         </li>
                       ))}
@@ -55,8 +81,16 @@ export function Navbar({ signedIn }: { signedIn: boolean }) {
                 </li>
               ) : (
                 <li key={item.label}>
-                  <Link href={item.href} aria-current={active(item.href) ? "page" : undefined}
-                    className={cn("rounded-lg px-3 py-2 text-sm font-medium hover:text-brand", active(item.href) ? "text-brand" : "text-slate-700")}>
+                  <Link
+                    href={item.href}
+                    aria-current={active(item.href) ? "page" : undefined}
+                    className={cn(
+                      "rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 ease-expo",
+                      overHero
+                        ? active(item.href) ? "text-white" : "text-slate-300 hover:text-white"
+                        : active(item.href) ? "text-brand" : "text-slate-700 hover:text-brand",
+                    )}
+                  >
                     {item.label}
                   </Link>
                 </li>
@@ -64,14 +98,23 @@ export function Navbar({ signedIn }: { signedIn: boolean }) {
             )}
           </ul>
         </nav>
-        <div className="hidden lg:block"><ButtonLink href={cta.href}>{cta.label}</ButtonLink></div>
-        <button className="grid h-11 w-11 place-items-center rounded-lg border border-line lg:hidden" aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <div className="hidden lg:block">
+          <ButtonLink href={cta.href} variant={overHero ? "dark" : "primary"}>{cta.label}</ButtonLink>
+        </div>
+        <button
+          className={cn(
+            "grid h-11 w-11 place-items-center rounded-lg border lg:hidden",
+            overHero ? "border-white/20 text-white" : "border-line text-ink",
+          )}
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
       {open && (
-        <nav aria-label="Mobile" className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-line bg-white px-4 pb-6 pt-2 lg:hidden">
+        <nav aria-label="Mobile" className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-line bg-white px-4 pb-6 pt-2 text-ink lg:hidden">
           <ul className="space-y-1">
             {nav.flatMap((i) => (i.children ? [{ label: i.label, href: i.href }, ...i.children.slice(1)] : [i])).map((i) => (
               <li key={i.href + i.label}>

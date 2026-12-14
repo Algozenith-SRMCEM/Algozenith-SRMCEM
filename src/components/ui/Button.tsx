@@ -12,7 +12,7 @@ const styles: Record<Variant, string> = {
 };
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-[background-color,border-color,color] duration-200 ease-expo disabled:cursor-not-allowed disabled:opacity-60";
 
 export function buttonClass(variant: Variant = "primary", className?: string) {
   return cn(base, styles[variant], className);

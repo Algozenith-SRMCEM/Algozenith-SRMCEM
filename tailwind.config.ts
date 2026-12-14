@@ -5,22 +5,21 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        navy: { DEFAULT: "#080F1F", 2: "#111D32", card: "#17243A" },
+        navy: { DEFAULT: "#060B16", 2: "#0D1526", card: "#121E33" },
         brand: { DEFAULT: "#2563EB", dark: "#1D4ED8" },
         cyan: { brand: "#06B6D4" },
-        surface: "#F8FAFC",
-        ink: "#111827",
-        mute: "#94A3B8",
+        surface: "#F7F9FC",
+        ink: "#0F172A",
+        mute: "#64748B",
         line: "#E2E8F0",
       },
       fontFamily: {
         heading: ["var(--font-manrope)", "system-ui", "sans-serif"],
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
       },
-      keyframes: {
-        floaty: { "0%,100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-10px)" } },
+      transitionTimingFunction: {
+        expo: "cubic-bezier(0.22, 1, 0.36, 1)",
       },
-      animation: { floaty: "floaty 6s ease-in-out infinite" },
     },
   },
   plugins: [],

@@ -104,8 +104,8 @@ export async function GalleryPreview() {
       <SectionHeading title="From the gallery" action={<ButtonLink href="/gallery" variant="secondary">Open gallery</ButtonLink>} />
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {rows.map((m) => (
-          <li key={m.id} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-200">
-            <Image src={m.url} alt={m.caption ?? "Chapter event photo"} fill sizes="(min-width:768px) 33vw, 50vw" className="object-cover" loading="lazy" />
+          <li key={m.id} className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-200">
+            <Image src={m.url} alt={m.caption ?? "Chapter event photo"} fill sizes="(min-width:768px) 33vw, 50vw" className="object-cover transition-transform duration-300 ease-expo group-hover:scale-[1.03]" loading="lazy" />
           </li>
         ))}
       </ul>
