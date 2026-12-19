@@ -7,3 +7,7 @@ next-env.d.ts
 *.tsbuildinfo
 test-results
 playwright-report
+
+# Supabase CLI metadata
+/supabase/.temp/
+/supabase/.branches/

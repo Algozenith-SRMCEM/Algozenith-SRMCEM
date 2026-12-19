@@ -28,4 +28,4 @@ The smoke suite starts the production build on 127.0.0.1 port 3100. Build withou
 
 ## Deployment status
 
-D0 is a development baseline. Keep production offline until D12. Database setup starts in D1. Read [manual steps](docs/manual_setup.md) before configuring .env.local from .env.example. Keep SUPABASE_SERVICE_ROLE_KEY server-only. Never commit credentials or real student records.
+D1 adds a [fresh Supabase setup guide](docs/d1_setup.md) and database CI. Keep production offline until D12. Database setup starts in D1. Read [manual steps](docs/manual_setup.md) before configuring .env.local from .env.example. Keep SUPABASE_SERVICE_ROLE_KEY server-only. Never commit credentials or real student records.

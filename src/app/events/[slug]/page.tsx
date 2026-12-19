@@ -54,7 +54,7 @@ export default async function EventPage({ params }: { params: Promise<Params> })
             <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{e.title}</h1>
             <dl className="mt-6 grid gap-3 text-sm text-slate-700 sm:grid-cols-2">
               <Info icon={Calendar} label="When">{formatDate(e.starts_at, true)}{e.ends_at ? ` to ${formatDate(e.ends_at, true)}` : ""}</Info>
-              <Info icon={MapPin} label="Where">{e.venue ?? "To be announced"}{e.meeting_url && <> &middot; <a className="text-brand underline" href={e.meeting_url} target="_blank" rel="noopener noreferrer">Meeting link</a></>}</Info>
+              <Info icon={MapPin} label="Where">{e.venue ?? "To be announced"}</Info>
               {e.speaker_name && <Info icon={User} label="Speaker">{e.speaker_name}</Info>}
               {e.eligibility && <Info icon={ListChecks} label="Eligibility">{e.eligibility}</Info>}
             </dl>

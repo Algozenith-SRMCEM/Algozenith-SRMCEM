@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # AlgoZenith SRMCEM
 
-Read [master context](docs/master_context.md), the current milestone and its manual checklist before editing. Planning is complete. D0 needs an explicit start instruction. Work one approved phase at a time from current main. Use one branch and one PR per phase with focused commits. Never push directly to main or merge. The co-lead reviews, tests and merges. Resolve review feedback in that PR and wait for the next instruction.
+Read [master context](docs/master_context.md), the current milestone and its manual checklist before editing. Planning is complete. Check docs/development_roadmap.md for current progress. Each phase needs an explicit start instruction. Work one approved phase at a time from current main. Use one branch and one PR per phase with focused commits. Never push directly to main or merge. The co-lead reviews, tests and merges. Resolve review feedback in that PR and wait for the next instruction.
 
 Preserve the public theme, team lanyard interactions and learning tabs moved to Resources. Use typed App Router components, server-side validation and scoped database policies. Prefer the existing UI components. Keep secrets server-side and real student data out of fixtures, logs and previews. Document schema changes and recovery together. Test success, rejection and retry paths.
 

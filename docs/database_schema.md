@@ -1,6 +1,8 @@
-# Proposed relational model
+# D1 relational model
 
-Review existing migrations before applying SQL. The current event_registrations.user_id requires login and its status allows waitlists. Replace that assumption with nullable account linkage and explicit guest ownership. Reconcile the following logical tables with existing names.
+See the [fresh project runbook](d1_setup.md). Three migrations define 48 application tables. Guest registrations have nullable account linkage. Account claims require future verified ownership checks. Waitlists are excluded.
+
+Use role_assignments for tenure and admin_roles only as a read-only compatibility view for the two Super Admins. Each event grant references an assignment, so revocation invalidates access. Session windows and fixed QR digests live in event_sessions. Template fields are stored as JSON on certificate_templates. The following are logical groups.
 
 | Tables | Keys and invariants |
 |---|---|
@@ -18,4 +20,4 @@ Review existing migrations before applying SQL. The current event_registrations.
 
 Use separate unique constraints for active event plus normalized email and active event plus institution and nonempty normalized roll. Lock the event before counting seats. Index upcoming events by status and start, histories by user and event, pending work by state and due time. Store timestamps in UTC and display event times in Asia/Kolkata.
 
-Enable row-level policies before exposing tables. Test guest insertion via validated server operations only. Keep student deletion distinct from 30-day content recovery. Document cascade and anonymization choices before D1.
+Enable row-level policies before exposing tables. Test guest insertion via validated server operations only. Keep student deletion distinct from 30-day content recovery. Deleting an Auth user cascades to their profile, roles, linked registrations, passes, attendance and certificates. Audit actor references become null. Unlinked guest records and external exports require separate verified handling before enabling deletion. A guest record is never matched for deletion by an unverified email.

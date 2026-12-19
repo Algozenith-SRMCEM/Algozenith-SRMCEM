@@ -27,7 +27,6 @@ export const modules: AdminModule[] = [
       { name: "starts_at", label: "Starts at", type: "datetime", required: true },
       { name: "ends_at", label: "Ends at", type: "datetime" },
       { name: "venue", label: "Venue", type: "text" },
-      { name: "meeting_url", label: "Meeting link", type: "url" },
       { name: "speaker_name", label: "Speaker", type: "text" },
       { name: "speaker_bio", label: "Speaker bio", type: "textarea" },
       { name: "eligibility", label: "Eligibility", type: "text" },
@@ -71,7 +70,7 @@ export const modules: AdminModule[] = [
       { name: "resource_type", label: "Type", type: "select", required: true, options: ["pdf", "link", "video", "document"] },
       { name: "tags", label: "Tags", type: "tags", hint: "One per line" },
       { name: "external_url", label: "External link", type: "url", hint: "Use this or upload a file" },
-      { name: "file_path", label: "Upload file (PDF, slides, docs; max 20 MB)", type: "file", bucket: "resource-files" },
+      { name: "file_path", label: "Upload file (PDF, slides, docs; max 10 MB)", type: "file", bucket: "resource-files" },
     ] },
   { key: "team", label: "Team", table: "team_members", titleField: "full_name", group: "People", statusField: "status", statuses: CONTENT, publishedStatus: "published", searchColumn: "full_name", columns: ["full_name", "designation", "section", "status"], order: { column: "position", ascending: true },
     fields: [
