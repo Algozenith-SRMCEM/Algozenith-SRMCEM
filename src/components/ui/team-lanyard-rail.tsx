@@ -330,6 +330,8 @@ const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: Lanyar
         <span className="relative mt-[2.05em] block size-[5.3em] shrink-0 rounded-full bg-card p-[0.2em]" style={{ boxShadow: "0 0.15em 0.5em color-mix(in oklab, var(--color-foreground) 22%, transparent)" }}>
           <span className="relative block size-full overflow-hidden rounded-full bg-muted">
             <Silhouette />
+            {/* The badge uses remote portraits with an initials fallback on load failure. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             {!failed && item.image && <img src={item.image} alt="" draggable={false} decoding="async" onError={() => setFailed(true)} className="pointer-events-none absolute inset-0 block size-full select-none object-cover" />}
           </span>
         </span>
@@ -419,16 +421,22 @@ export function TeamLanyardRail({
   const active = valid(activeProp !== undefined ? activeProp : innerActive);
   const flipped = valid(flippedProp !== undefined ? flippedProp : innerFlipped);
   const geo = React.useMemo(() => geometry(size.W, items), [size.W, items]);
+  const [lastCenter, setLastCenter] = React.useState(0);
   const live = React.useRef({ active, flipped, size, geo, reduced, count, carouselIndex: 0, cyclic: false, activeControlled: false, flippedControlled: false });
-  live.current = { ...live.current, active, flipped, size, geo, reduced, count, activeControlled: activeProp !== undefined, flippedControlled: flippedProp !== undefined };
   const callbacks = React.useRef({ onActiveChange, onFlippedChange });
-  callbacks.current = { onActiveChange, onFlippedChange };
+  React.useLayoutEffect(() => {
+    live.current = { ...live.current, active, flipped, size, geo, reduced, count, activeControlled: activeProp !== undefined, flippedControlled: flippedProp !== undefined };
+    callbacks.current = { onActiveChange, onFlippedChange };
+  });
 
   const setActive = React.useCallback((index: number | null) => {
     const L = live.current;
     if (L.active === index) return;
     L.active = index;
-    if (index !== null) L.carouselIndex = index;
+    if (index !== null) {
+      L.carouselIndex = index;
+      setLastCenter(index);
+    }
     if (!L.activeControlled) setInnerActive(index);
     callbacks.current.onActiveChange?.(index);
   }, []);
@@ -452,7 +460,11 @@ export function TeamLanyardRail({
     return () => media.removeEventListener("change", update);
   }, []);
 
-  React.useEffect(() => { setPlaying(autoplay); }, [autoplay]);
+  const [previousAutoplay, setPreviousAutoplay] = React.useState(autoplay);
+  if (previousAutoplay !== autoplay) {
+    setPreviousAutoplay(autoplay);
+    setPlaying(autoplay);
+  }
 
   React.useLayoutEffect(() => {
     const stage = stageRef.current;
@@ -511,7 +523,7 @@ export function TeamLanyardRail({
     flip?.style.setProperty("--drawn", on ? "0" : "1");
   }, []);
 
-  const step = React.useCallback((now: number) => {
+  const step = React.useCallback(function step(now: number) {
     const s = sim.current;
     const L = live.current;
     const n = L.count;
@@ -945,7 +957,7 @@ export function TeamLanyardRail({
   const current = active ?? flipped;
   const person = current === null ? null : items[current] ?? null;
   const showingBack = current !== null && current === flipped;
-  const centerIndex = size.carousel ? (active ?? live.current.carouselIndex) : null;
+  const centerIndex = size.carousel ? (active ?? lastCenter) : null;
   const line1 = person ? `${person.name} — ${person.role}` : caption;
   const line2 = person ? (showingBack ? labels.back : labels.flip) : "";
 

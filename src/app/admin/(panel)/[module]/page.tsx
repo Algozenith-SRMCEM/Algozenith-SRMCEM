@@ -46,7 +46,7 @@ export default async function ModuleListPage({ params, searchParams }: { params:
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-extrabold">{m.label}</h1>
         <div className="flex gap-2">
-          {key === "applications" && role !== "VIEWER" && <a href="/admin/export/applications" className={buttonClass("secondary")}>Export CSV</a>}
+          {key === "applications" && role !== "VIEWER" && <Link download prefetch={false} href="/admin/export/applications" className={buttonClass("secondary")}>Export CSV</Link>}
           {!m.noCreate && writable && <Link href={`/admin/${key}/new`} className={buttonClass()}>Add new</Link>}
         </div>
       </div>

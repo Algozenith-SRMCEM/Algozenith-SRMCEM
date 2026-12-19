@@ -51,7 +51,7 @@ export function Roadmap({ full }: { full?: boolean }) {
         <h4 className="mt-6 font-ui text-sm font-bold text-ink">Where you should be</h4>
         <p className="mt-1.5 max-w-[60ch] text-base text-ink/90">{active.outcome}</p>
         <div className="mt-8 flex flex-wrap items-center gap-5">
-          <ButtonLink href={`/learning/${active.topic}`}>Open related topic</ButtonLink>
+          <ButtonLink href="/resources">Browse resources</ButtonLink>
           {!full && (
             <Link href="/learning/roadmap" className="inline-flex items-center gap-1.5 font-ui text-sm font-semibold text-ink underline underline-offset-4 hover:bg-brand">
               See full roadmap <ArrowRight className="h-4 w-4" />

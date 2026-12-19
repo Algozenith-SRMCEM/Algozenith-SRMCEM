@@ -13,15 +13,15 @@ export const joinSchema = z.object({
   collegeEmail: z.string().trim().toLowerCase().email("Enter a valid email"),
   phone,
   branch: z.string().trim().min(2, "Select your branch"),
-  year: z.enum(["1", "2", "3", "4"], { errorMap: () => ({ message: "Select your year" }) }),
+  year: z.enum(["1", "2", "3", "4"], { error: "Select your year" }),
   interests: z.array(z.string()).min(1, "Choose at least one area"),
   skillLevel: z.enum(["Beginner", "Intermediate", "Advanced"], {
-    errorMap: () => ({ message: "Select your skill level" }),
+    error: "Select your skill level",
   }),
   githubUrl: optionalUrl,
   linkedinUrl: optionalUrl,
   reason: z.string().trim().min(20, "Tell us a bit more (20+ characters)").max(1000),
-  consent: z.literal(true, { errorMap: () => ({ message: "Consent is required to apply" }) }),
+  consent: z.literal(true, { error: "Consent is required to apply" }),
   company_website: z.string().max(0).optional(), // honeypot
 });
 export type JoinInput = z.infer<typeof joinSchema>;
@@ -37,7 +37,7 @@ export type ContactInput = z.infer<typeof contactSchema>;
 
 export const newsletterSchema = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email"),
-  consent: z.literal(true, { errorMap: () => ({ message: "Please confirm consent" }) }),
+  consent: z.literal(true, { error: "Please confirm consent" }),
   company_website: z.string().max(0).optional(),
 });
 export type NewsletterInput = z.infer<typeof newsletterSchema>;
@@ -57,7 +57,7 @@ export const eventRegistrationSchema = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email"),
   phone,
   branch: z.string().trim().min(2, "Select your branch"),
-  year: z.enum(["1", "2", "3", "4"], { errorMap: () => ({ message: "Select your year" }) }),
+  year: z.enum(["1", "2", "3", "4"], { error: "Select your year" }),
 });
 export type EventRegistrationInput = z.infer<typeof eventRegistrationSchema>;
 

@@ -1,7 +1,7 @@
 -- Row Level Security. Frontend checks are never trusted; these policies are the real gate.
 do $$ declare t text; begin
   foreach t in array array['profiles','admin_roles','events','event_documents','event_registrations','competitions','competition_teams','competition_team_members','competition_results',
-    'coding_challenges','learning_paths','learning_modules','learning_topics','learning_resources','student_learning_progress','resource_categories','resources','saved_resources',
+    'resource_categories','resources','saved_resources',
     'team_members','mentors','gallery_albums','gallery_media','announcements','blog_posts','success_stories','achievements','membership_applications','projects','project_members',
     'opportunities','newsletter_subscribers','contact_messages','notifications','audit_logs','site_settings','rate_limits'] loop
     execute format('alter table public.%I enable row level security', t);
@@ -10,7 +10,7 @@ end $$;
 
 -- Staff: viewers read everything; super/content admins write. (Tables that are admin-managed content.)
 do $$ declare t text; begin
-  foreach t in array array['events','event_documents','competitions','competition_results','coding_challenges','learning_paths','learning_modules','learning_topics','learning_resources',
+  foreach t in array array['events','event_documents','competitions','competition_results',
     'resource_categories','resources','team_members','mentors','gallery_albums','gallery_media','announcements','blog_posts','success_stories','achievements','opportunities','site_settings'] loop
     execute format('create policy "staff read %1$s" on public.%1$I for select to authenticated using (public.is_admin())', t);
     execute format('create policy "staff write %1$s" on public.%1$I for all to authenticated using (public.can_edit()) with check (public.can_edit())', t);
@@ -22,11 +22,6 @@ create policy "public events" on public.events for select to anon, authenticated
 create policy "public event docs" on public.event_documents for select to anon, authenticated using (exists (select 1 from public.events e where e.id = event_id and e.status = 'published'));
 create policy "public competitions" on public.competitions for select to anon, authenticated using (status = 'published');
 create policy "public results" on public.competition_results for select to anon, authenticated using (published);
-create policy "public challenges" on public.coding_challenges for select to anon, authenticated using (status = 'published');
-create policy "public paths" on public.learning_paths for select to anon, authenticated using (status = 'published');
-create policy "public modules" on public.learning_modules for select to anon, authenticated using (true);
-create policy "public topics" on public.learning_topics for select to anon, authenticated using (status = 'published');
-create policy "public learning links" on public.learning_resources for select to anon, authenticated using (exists (select 1 from public.learning_topics t where t.id = topic_id and t.status = 'published'));
 create policy "public categories" on public.resource_categories for select to anon, authenticated using (true);
 create policy "public resources" on public.resources for select to anon, authenticated using (status = 'published');
 create policy "public team" on public.team_members for select to anon, authenticated using (status = 'published');
@@ -70,9 +65,7 @@ create policy "leader adds self" on public.competition_team_members for insert t
   user_id = auth.uid() and exists (select 1 from public.competition_teams t where t.id = team_id and t.leader_id = auth.uid()));
 create policy "team members staff" on public.competition_team_members for all to authenticated using (public.can_edit()) with check (public.can_edit());
 
--- learning progress and saved resources: strictly own rows
-create policy "own progress" on public.student_learning_progress for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "staff read progress" on public.student_learning_progress for select to authenticated using (public.is_admin());
+-- saved resources: strictly own rows
 create policy "own saved" on public.saved_resources for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 -- membership, messages, newsletter: no anonymous access at all. Public forms go through server actions using the service role after validation and rate limiting.

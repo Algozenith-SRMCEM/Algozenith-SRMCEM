@@ -2,7 +2,8 @@
 
 Record completion in the relevant PR. Never post credentials or participant data.
 
-- [ ] D0 — Confirm GitHub installation access, reviewers and required checks once CI exists.
+- [x] D0 — GitHub installation verified by branch and PR creation.
+- [ ] D0 — Confirm reviewers and require Website checks on main.
 - [ ] D1 — Create the club-controlled Supabase project. Review schema and recovery, apply migrations and configure server secrets using the audited environment example.
 - [ ] D2 — Configure Google OAuth callbacks, bootstrap both Super Admins and prepare controlled identities for each role.
 - [ ] D3 — Supply approved portraits, roster, real event copy and links. Verify both supplied logos and lanyard interactions.

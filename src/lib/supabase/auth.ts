@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
-import { createClient } from "./server";
+import { createClient, isSupabaseConfigured } from "./server";
 
 export type AdminRole = "SUPER_ADMIN" | "CONTENT_ADMIN" | "VIEWER";
 
 export async function getUser() {
+  if (!isSupabaseConfigured()) return null;
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   return data.user;

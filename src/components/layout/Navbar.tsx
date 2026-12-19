@@ -11,6 +11,10 @@ import { cn } from "@/lib/utils";
 
 export function Navbar({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
+  return <Navigation key={pathname} pathname={pathname} signedIn={signedIn} />;
+}
+
+function Navigation({ signedIn, pathname }: { signedIn: boolean; pathname: string }) {
   const [open, setOpen] = useState(false);
   const [dropdown, setDropdown] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -18,7 +22,6 @@ export function Navbar({ signedIn }: { signedIn: boolean }) {
 
   const isHome = pathname === "/";
 
-  useEffect(() => { setOpen(false); setDropdown(false); }, [pathname]);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
