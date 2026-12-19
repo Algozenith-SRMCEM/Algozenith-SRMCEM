@@ -38,7 +38,7 @@ export function EventCard({ e }: { e: EventRow }) {
         <ul className="mt-3 space-y-1.5 text-sm text-mute">
           <li className="flex items-center gap-2"><Calendar className="h-4 w-4 shrink-0 text-ink" />{formatDate(e.starts_at)}</li>
           <li className="flex items-center gap-2"><Clock className="h-4 w-4 shrink-0 text-ink" />{new Date(e.starts_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })}</li>
-          <li className="flex items-center gap-2"><MapPin className="h-4 w-4 shrink-0 text-ink" />{e.venue ?? (e.meeting_url ? "Online" : "Venue to be announced")}</li>
+          <li className="flex items-center gap-2"><MapPin className="h-4 w-4 shrink-0 text-ink" />{e.venue ?? "Venue to be announced"}</li>
         </ul>
         {e.registration_deadline && <p className="mt-3 text-xs text-mute">Register by {formatDate(e.registration_deadline)}</p>}
         <div className="mt-auto pt-5">

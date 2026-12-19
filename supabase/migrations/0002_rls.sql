@@ -1,16 +1,18 @@
 -- Row Level Security. Frontend checks are never trusted; these policies are the real gate.
 do $$ declare t text; begin
-  foreach t in array array['profiles','admin_roles','events','event_documents','event_registrations','competitions','competition_teams','competition_team_members','competition_results',
+  foreach t in array array['profiles','role_assignments','departments','academic_years','admin_invitations','events','event_documents','event_registrations','competitions','competition_teams','competition_team_members','competition_results',
     'resource_categories','resources','saved_resources',
     'team_members','mentors','gallery_albums','gallery_media','announcements','blog_posts','success_stories','achievements','membership_applications','projects','project_members',
     'opportunities','newsletter_subscribers','contact_messages','notifications','audit_logs','site_settings','rate_limits'] loop
     execute format('alter table public.%I enable row level security', t);
+    execute format('revoke all on public.%I from anon, authenticated',t);
+    execute format('grant select,insert,update,delete on public.%I to authenticated, service_role',t);
   end loop;
 end $$;
 
--- Staff: viewers read everything; super/content admins write. (Tables that are admin-managed content.)
+-- Legacy global content policies are restricted to the two Super Admins.
 do $$ declare t text; begin
-  foreach t in array array['events','event_documents','competitions','competition_results',
+  foreach t in array array['event_documents','competitions','competition_results',
     'resource_categories','resources','team_members','mentors','gallery_albums','gallery_media','announcements','blog_posts','success_stories','achievements','opportunities','site_settings'] loop
     execute format('create policy "staff read %1$s" on public.%1$I for select to authenticated using (public.is_admin())', t);
     execute format('create policy "staff write %1$s" on public.%1$I for all to authenticated using (public.can_edit()) with check (public.can_edit())', t);
@@ -32,25 +34,31 @@ create policy "public announcements" on public.announcements for select to anon,
 create policy "public stories" on public.success_stories for select to anon, authenticated using (status = 'published' and verified);
 create policy "public achievements" on public.achievements for select to anon, authenticated using (status = 'published');
 create policy "public opportunities" on public.opportunities for select to anon, authenticated using (status = 'open');
-create policy "public settings" on public.site_settings for select to anon, authenticated using (true);
+create policy "public settings" on public.site_settings for select to anon, authenticated using
+  (key in ('github_url','linkedin_url','instagram_url','contact_email','maintenance','maintenance_message'));
 create policy "public approved projects" on public.projects for select to anon, authenticated using (status = 'approved');
 
--- profiles: own row, teammates' names, staff read. No role column exists here, so users cannot escalate.
-create or replace function public.shares_team(other uuid) returns boolean language sql stable security definer set search_path = public as
-$$ select exists (select 1 from public.competition_team_members a join public.competition_team_members b on a.team_id = b.team_id where a.user_id = auth.uid() and b.user_id = other) $$;
-create policy "own profile read" on public.profiles for select to authenticated using (id = auth.uid() or public.is_admin() or public.shares_team(id));
-create policy "own profile update" on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+-- Profiles are never a teammate directory. Google email is maintained by Auth.
+create policy own_profile on public.profiles for select to authenticated using (id = auth.uid() or public.is_super());
+create policy profile_edit on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+create policy roster_departments on public.departments for select to anon, authenticated using (true);
+create policy roster_terms on public.academic_years for select to anon, authenticated using (true);
+create policy own_assignment on public.role_assignments for select to authenticated using (user_id = auth.uid() or public.is_super());
+create policy invitation_review on public.admin_invitations for select to authenticated using (public.is_super());
 
--- admin_roles: staff can read their own; only super admins manage
-create policy "own role read" on public.admin_roles for select to authenticated using (user_id = auth.uid() or public.is_super());
-create policy "super manages roles" on public.admin_roles for all to authenticated using (public.is_super()) with check (public.is_super());
+create policy event_review on public.events for select to authenticated using (public.is_super());
+create policy manage_events on public.events for all to authenticated using (public.is_super())
+  with check (public.is_super() and (status <> 'published' or public.has_role('{chapter_lead}')));
 
 -- registrations
-create policy "own registrations read" on public.event_registrations for select to authenticated using (user_id = auth.uid() or public.is_admin());
+create policy "own registrations read" on public.event_registrations for select to authenticated using (user_id = auth.uid() or public.has_role('{chapter_lead,technical_lead,department_lead,coordinator}'));
 create policy "register self" on public.event_registrations for insert to authenticated with check (
-  user_id = auth.uid() and exists (select 1 from public.events e where e.id = event_id and e.status = 'published'
+  user_id = auth.uid() and status = 'registered' and exists (select 1 from public.events e where e.id = event_id and e.status = 'published'
+    and e.registration_mode <> 'guest' and (e.eligible_years is null or year = any(e.eligible_years))
     and now() < coalesce(e.registration_deadline, e.starts_at)));
-create policy "cancel own registration" on public.event_registrations for delete to authenticated using (user_id = auth.uid());
+create policy "cancel own registration" on public.event_registrations for delete to authenticated using (user_id = auth.uid()
+  and status = 'registered' and exists (select from public.events e where e.id = event_id
+    and now() < coalesce(e.cancellation_deadline,e.starts_at)));
 create policy "staff manage registrations" on public.event_registrations for update to authenticated using (public.can_edit()) with check (public.can_edit());
 
 -- teams
@@ -89,14 +97,15 @@ create policy "owner adds self" on public.project_members for insert to authenti
 -- notifications and audit
 create policy "staff notifications read" on public.notifications for select to authenticated using ((user_id is null and public.is_admin()) or user_id = auth.uid());
 create policy "staff notifications update" on public.notifications for update to authenticated using ((user_id is null and public.is_admin()) or user_id = auth.uid());
-create policy "staff audit read" on public.audit_logs for select to authenticated using (public.is_admin());
+create policy "staff audit read" on public.audit_logs for select to authenticated using
+  (public.is_super() or (department is not null and public.has_role('{department_lead}',department)));
 create policy "staff audit insert" on public.audit_logs for insert to authenticated with check (public.is_admin() and actor_id = auth.uid());
 -- rate_limits: no policies, so only the service role (bypasses RLS) can touch it.
 
 -- ---------- storage ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
   ('public-media', 'public-media', true, 5242880, array['image/jpeg','image/png','image/webp']),
-  ('resource-files', 'resource-files', false, 20971520, array['application/pdf','application/msword','application/vnd.ms-powerpoint',
+  ('resource-files', 'resource-files', false, 10485760, array['application/pdf','application/msword','application/vnd.ms-powerpoint',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.openxmlformats-officedocument.wordprocessingml.document'])
 on conflict (id) do nothing;
 create policy "public media staff upload" on storage.objects for insert to authenticated with check (bucket_id in ('public-media','resource-files') and public.can_edit());
@@ -104,3 +113,18 @@ create policy "public media staff update" on storage.objects for update to authe
 create policy "public media staff delete" on storage.objects for delete to authenticated using (bucket_id in ('public-media','resource-files') and public.can_edit());
 create policy "resource files staff read" on storage.objects for select to authenticated using (bucket_id = 'resource-files' and public.is_admin());
 -- public-media is a public bucket, so its objects are served by URL without a select policy.
+
+-- Direct API privileges are explicit even on projects without automatic table grants.
+grant select on public.departments, public.academic_years, public.events, public.event_documents,
+  public.competitions, public.competition_results, public.resource_categories, public.resources,
+  public.team_members, public.mentors, public.gallery_albums, public.gallery_media, public.announcements,
+  public.success_stories, public.achievements, public.opportunities, public.site_settings, public.projects to anon;
+revoke all on public.admin_roles from anon, authenticated;
+grant select on public.admin_roles to authenticated;
+revoke update on public.profiles from authenticated;
+grant update (full_name,phone,branch,year,github_url,linkedin_url,bio,avatar_url,roadmap_stage,
+  institution,course,graduation_year,roll_number,interests) on public.profiles to authenticated;
+
+-- Public demo rows must never appear in regular discovery queries.
+create policy hide_demo_events on public.events as restrictive for select to anon, authenticated using (not is_demo);
+create policy hide_demo_contests on public.competitions as restrictive for select to anon, authenticated using (not is_demo);

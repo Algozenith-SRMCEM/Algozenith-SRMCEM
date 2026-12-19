@@ -31,7 +31,7 @@ function getModule(key: string): AdminModule {
 async function upload(field: AdminField, file: File, table: string) {
   const isImage = field.type === "image";
   const allowed = isImage ? IMAGE_TYPES : FILE_TYPES;
-  const max = isImage ? 5 * 1024 * 1024 : 20 * 1024 * 1024;
+  const max = isImage ? 5 * 1024 * 1024 : 10 * 1024 * 1024;
   const ext = allowed[file.type];
   if (!ext) throw new Error(isImage ? "Images must be JPEG, PNG or WebP." : "Unsupported file type. Use PDF, Word or PowerPoint.");
   if (file.size > max) throw new Error(`File is too large (max ${max / 1024 / 1024} MB).`);
@@ -109,21 +109,6 @@ export async function deleteRecord(moduleKey: string, id: string) {
   await audit("delete", moduleKey, id);
   revalidatePath(`/admin/${moduleKey}`);
   revalidatePath("/", "layout");
-}
-
-export async function setAdminRole(formData: FormData) {
-  const { user } = await requireAdmin({ superOnly: true });
-  const target = String(formData.get("userId") ?? "");
-  const role = String(formData.get("role") ?? "");
-  if (!z.string().uuid().safeParse(target).success || !["NONE", "SUPER_ADMIN", "CONTENT_ADMIN", "VIEWER"].includes(role)) redirect("/admin/users?error=Invalid+request");
-  const supabase = await createClient();
-  if (target === user.id && role !== "SUPER_ADMIN") redirect("/admin/users?error=You+cannot+remove+your+own+super+admin+role");
-  const { error } = role === "NONE"
-    ? await supabase.from("admin_roles").delete().eq("user_id", target)
-    : await supabase.from("admin_roles").upsert({ user_id: target, role, created_by: user.id });
-  if (error) redirect("/admin/users?error=Could+not+update+role");
-  await audit("set_role", "users", target, { role });
-  revalidatePath("/admin/users");
 }
 
 export async function saveSettings(formData: FormData) {

@@ -1,7 +1,7 @@
 export interface EventRow {
   id: string; slug: string; title: string; description: string | null; category: string;
   banner_url: string | null; starts_at: string; ends_at: string | null; venue: string | null;
-  meeting_url: string | null; speaker_name: string | null; speaker_bio: string | null;
+  speaker_name: string | null; speaker_bio: string | null;
   eligibility: string | null; registration_deadline: string | null; capacity: number | null;
   status: string; recap: string | null; is_demo: boolean;
 }

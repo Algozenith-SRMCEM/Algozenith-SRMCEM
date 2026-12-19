@@ -9,16 +9,78 @@ create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text, college_email text, phone text, branch text, year int check (year between 1 and 4),
   github_url text, linkedin_url text, bio text, avatar_url text, roadmap_stage text,
+  institution text, course text, graduation_year integer check (graduation_year between 2000 and 2200),
+  roll_number text, interests text[] not null default '{}',
+  check (lower(trim(institution)) is distinct from 'srmcem' or nullif(trim(roll_number),'') is not null),
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 create unique index profiles_email_idx on public.profiles (lower(college_email));
 
-create table public.admin_roles (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  role text not null check (role in ('SUPER_ADMIN','CONTENT_ADMIN','VIEWER')),
-  modules text[],                       -- null = all modules (CONTENT_ADMIN can be limited)
-  created_by uuid references auth.users(id), created_at timestamptz not null default now()
+-- The public roster and private authorization records have independent lifecycles.
+create table public.departments (
+  code text primary key,
+  name text not null unique,
+  managed_by text references public.departments(code),
+  check (managed_by is distinct from code)
 );
+insert into public.departments values
+  ('leadership','Leadership',null),
+  ('technical','Technical','leadership'),
+  ('events','Event Management','leadership'),
+  ('pr','Public Relations','leadership'),
+  ('creative','Content, Design and Social Media','leadership'),
+  ('photography','Photography','creative');
+
+create table public.academic_years (
+  start_year integer primary key check (start_year between 2000 and 2200),
+  is_current boolean not null default false
+);
+create unique index one_current_term on public.academic_years(is_current) where is_current;
+insert into public.academic_years values (2026, true);
+
+create type public.chapter_role as enum
+  ('chapter_lead','technical_lead','department_lead','coordinator','volunteer');
+
+create table public.role_assignments (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users on delete cascade,
+  role public.chapter_role not null,
+  department text not null references public.departments,
+  term integer not null references public.academic_years,
+  granted_at timestamptz not null default now(),
+  revoked_at timestamptz,
+  check (revoked_at is null or revoked_at >= granted_at),
+  check (case role
+    when 'chapter_lead' then department = 'leadership'
+    when 'technical_lead' then department = 'technical'
+    when 'department_lead' then department in ('events','pr','creative')
+    else true end)
+);
+-- Manual handover. Changing the displayed academic year never grants access.
+create unique index active_role_per_user on public.role_assignments(user_id) where revoked_at is null;
+create unique index active_department_head on public.role_assignments(department)
+  where revoked_at is null and role in ('chapter_lead','technical_lead','department_lead');
+
+create table public.admin_invitations (
+  id uuid primary key default gen_random_uuid(),
+  email text not null check (email = lower(trim(email)) and email <> ''),
+  role public.chapter_role not null,
+  department text not null references public.departments,
+  term integer not null references public.academic_years,
+  invited_by uuid references auth.users on delete set null,
+  created_at timestamptz not null default now(),
+  accepted_at timestamptz,
+  revoked_at timestamptz
+);
+create unique index pending_invitation on public.admin_invitations(email)
+  where accepted_at is null and revoked_at is null;
+
+-- Read-only bridge for the existing UI until Google onboarding in D2.
+-- Department access uses explicit policies, never legacy global admin privileges.
+create view public.admin_roles with (security_invoker = true) as
+  select user_id, 'SUPER_ADMIN'::text as role, null::text[] as modules
+  from public.role_assignments
+  where revoked_at is null and role in ('chapter_lead','technical_lead');
 
 create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -28,19 +90,23 @@ end $$;
 create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();
 
 -- ---------- helpers used by RLS ----------
-create or replace function public.admin_role() returns text language sql stable security definer set search_path = public as
-$$ select role from public.admin_roles where user_id = auth.uid() $$;
-create or replace function public.is_admin() returns boolean language sql stable security definer set search_path = public as
-$$ select exists (select 1 from public.admin_roles where user_id = auth.uid()) $$;
-create or replace function public.can_edit() returns boolean language sql stable security definer set search_path = public as
-$$ select exists (select 1 from public.admin_roles where user_id = auth.uid() and role in ('SUPER_ADMIN','CONTENT_ADMIN')) $$;
-create or replace function public.is_super() returns boolean language sql stable security definer set search_path = public as
-$$ select exists (select 1 from public.admin_roles where user_id = auth.uid() and role = 'SUPER_ADMIN') $$;
+create function public.has_role(roles public.chapter_role[], scope text default null)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select from public.role_assignments a
+    where a.user_id = auth.uid() and a.revoked_at is null and a.role = any(roles)
+      and (scope is null or scope = a.department or (scope = 'photography' and a.department = 'creative' and a.role = 'department_lead')))
+$$;
+create function public.is_super() returns boolean language sql stable as $$
+  select public.has_role('{chapter_lead,technical_lead}')
+$$;
+create function public.is_admin() returns boolean language sql stable as $$ select public.is_super() $$;
+create function public.can_edit() returns boolean language sql stable as $$ select public.is_super() $$;
 
 -- ---------- events ----------
 create table public.events (
   id uuid primary key default gen_random_uuid(), slug text not null unique, title text not null, description text,
-  category text not null, banner_url text, starts_at timestamptz not null, ends_at timestamptz, venue text, meeting_url text,
+  category text not null, banner_url text, starts_at timestamptz not null, ends_at timestamptz, venue text, registration_mode text not null default 'both' check (registration_mode in ('guest','account','both')),
+  eligible_years integer[], cancellation_deadline timestamptz,
   speaker_name text, speaker_bio text, eligibility text, registration_deadline timestamptz, capacity int check (capacity is null or capacity > 0),
   status text not null default 'draft' check (status in ('draft','published','archived')), recap text, is_demo boolean not null default false,
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
@@ -54,10 +120,18 @@ create table public.event_documents (
 
 create table public.event_registrations (
   id uuid primary key default gen_random_uuid(), event_id uuid not null references public.events(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade, full_name text not null, email text not null, phone text,
-  branch text, year int, status text not null default 'registered' check (status in ('registered','attended','cancelled','waitlist')),
-  created_at timestamptz not null default now(), unique (event_id, user_id)
+  user_id uuid references auth.users(id) on delete cascade, full_name text not null, email text not null, phone text,
+  institution text, roll_number text, branch text, year int check (year between 1 and 4),
+  check (trim(email) <> ''),
+  check (nullif(trim(roll_number),'') is null or nullif(trim(institution),'') is not null),
+  check (lower(trim(institution)) is distinct from 'srmcem' or nullif(trim(roll_number),'') is not null),
+  status text not null default 'registered' check (status in ('registered','attended','cancelled')),
+  created_at timestamptz not null default now(), unique (event_id, id)
 );
+create unique index active_account on public.event_registrations(event_id,user_id) where status <> 'cancelled';
+create unique index active_email on public.event_registrations(event_id,lower(trim(email))) where status <> 'cancelled';
+create unique index active_roll on public.event_registrations(event_id,lower(trim(institution)),lower(trim(roll_number)))
+  where status <> 'cancelled' and nullif(trim(roll_number),'') is not null;
 create index event_reg_user_idx on public.event_registrations (user_id);
 
 create or replace function public.event_registration_count(p_event_id uuid) returns int language sql stable security definer set search_path = public as
@@ -105,6 +179,7 @@ create table public.saved_resources (
 
 -- ---------- people, gallery, content ----------
 create table public.team_members (
+  department text references public.departments, term integer references public.academic_years,
   id uuid primary key default gen_random_uuid(), full_name text not null, designation text not null, section text not null, branch text, academic_year text,
   bio text, photo_url text, skills text[], linkedin_url text, github_url text, is_alumni boolean not null default false, position int not null default 0,
   status text not null default 'draft' check (status in ('draft','published','archived')), created_at timestamptz not null default now()
@@ -114,6 +189,7 @@ create table public.mentors (
   status text not null default 'draft' check (status in ('draft','published','archived')), created_at timestamptz not null default now()
 );
 create table public.gallery_albums (
+  drive_url text,
   id uuid primary key default gen_random_uuid(), slug text not null unique, title text not null, category text not null,
   event_id uuid references public.events(id) on delete set null,
   status text not null default 'draft' check (status in ('draft','published','archived')), created_at timestamptz not null default now()
@@ -178,6 +254,7 @@ create table public.notifications (
   kind text not null, title text not null, href text, read boolean not null default false, created_at timestamptz not null default now()
 );
 create table public.audit_logs (
+  department text references public.departments,
   id uuid primary key default gen_random_uuid(), actor_id uuid references auth.users(id) on delete set null, action text not null, module text not null,
   record_id uuid, meta jsonb not null default '{}', created_at timestamptz not null default now()
 );
