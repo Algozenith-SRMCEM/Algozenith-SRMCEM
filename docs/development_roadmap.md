@@ -1,0 +1,21 @@
+# Development roadmap
+
+Planning complete. D0–D12 are pending. No fixed deadline. Record evidence and PR links as work proceeds.
+
+| Phase | Branch suffix | Exit condition |
+|---|---|---|
+| D0 | d0-repository-stabilization | Reconcile package and README versions, audit routes and migrations, remove out-of-scope code, establish passing CI |
+| D1 | d1-database-foundation | Reviewed migrations, private policies, departments and isolated fixtures tested |
+| D2 | d2-authentication-permissions | Google login, private profiles, invitations, deletion and denied actions tested |
+| D3 | d3-public-website | Real branding, lanyards, revised hero and Resources reviewed on phones |
+| D4 | d4-student-dashboard | Private navigation, passes and empty states ready for live data |
+| D5 | d5-admin-dashboard | Roles, maintenance, logs, handover and recycle bin tested |
+| D6 | d6-event-management | Approval through cancellation works for guests and accounts |
+| D7 | d7-attendance | Three methods and XLSX reconcile against a manual register |
+| D8 | d8-certificates | Both template formats, eligibility, issuance and queue tested with delivery disabled |
+| D9 | d9-integrations | Sheets, Forms, Gmail, community and calendar rehearsed |
+| D10 | d10-content-management | Authorized editors publish resources, gallery and announcements |
+| D11 | d11-pwa-optimization | Offline saved passes, performance and accessibility validated |
+| D12 | d12-production-readiness | Acceptance tests, recovery drill and human review precede public launch |
+
+Preserve approved components and deferred roadmap work. Remove unrelated LMS progress, integrated practice and obsolete dependencies only after checking references.
