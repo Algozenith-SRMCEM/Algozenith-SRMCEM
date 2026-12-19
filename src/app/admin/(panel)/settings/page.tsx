@@ -12,7 +12,7 @@ const fields: [string, string][] = [
 ];
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { role } = await requireAdmin();
+  const { role } = await requireAdmin({ superOnly: true });
   const sp = await searchParams;
   const { rows } = await fetchRows<{ key: string; value: string }>("site_settings", { select: "key,value" });
   const v = Object.fromEntries(rows.map((r) => [r.key, r.value]));

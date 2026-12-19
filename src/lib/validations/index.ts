@@ -42,15 +42,6 @@ export const newsletterSchema = z.object({
 });
 export type NewsletterInput = z.infer<typeof newsletterSchema>;
 
-export const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Enter a valid email"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
-});
-
-export const registerSchema = loginSchema.extend({
-  fullName: z.string().trim().min(2, "Enter your full name").max(100),
-});
-
 export const eventRegistrationSchema = z.object({
   eventId: z.string().uuid(),
   fullName: z.string().trim().min(2, "Enter your full name").max(100),
@@ -64,12 +55,18 @@ export type EventRegistrationInput = z.infer<typeof eventRegistrationSchema>;
 export const profileSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name").max(100),
   phone: phone.optional().or(z.literal("")),
-  branch: z.string().trim().max(60).optional(),
-  year: z.enum(["1", "2", "3", "4"]).optional().or(z.literal("")),
+  institution: z.string().trim().min(2).max(150),
+  course: z.string().trim().min(1).max(80),
+  graduationYear: z.string().regex(/^(20|21)\d{2}$/, "Enter a four-digit graduation year"),
+  roll: z.string().trim().max(60),
+  interests: z.string().trim().max(300),
+  branch: z.string().trim().min(1).max(60),
+  year: z.enum(["1", "2", "3", "4"]),
   githubUrl: optionalUrl,
   linkedinUrl: optionalUrl,
   bio: z.string().trim().max(500).optional(),
-});
+}).refine(v => !/^(srmcem|shri ramswaroop memorial college of engineering (and|&) management)$/i.test(v.institution) || !!v.roll,
+  { path: ["roll"], message: "SRMCEM students must enter a roll number" });
 export type ProfileInput = z.infer<typeof profileSchema>;
 
 export const projectSchema = z.object({

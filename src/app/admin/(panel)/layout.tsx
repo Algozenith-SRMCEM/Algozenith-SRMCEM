@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: { default: "Admin", template: "%s | Admin" }, robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { user, role } = await requireAdmin();
+  const { user, role, modules: allowed } = await requireAdmin();
   const supabase = await createClient();
   const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).is("user_id", null).eq("read", false);
   const groups = ["Content", "People", "Operations"] as const;
@@ -23,9 +23,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           {groups.map((g) => (
             <div key={g}>
               <p className="px-3 pb-1 text-xs font-semibold text-slate-500">{g}</p>
-              {modules.filter((m) => m.group === g).map((m) => <Link key={m.key} href={`/admin/${m.key}`} className="block rounded-lg px-3 py-1.5 hover:bg-white/10 hover:text-white">{m.label}</Link>)}
-              {g === "People" && <Link href="/admin/users" className="block rounded-lg px-3 py-1.5 hover:bg-white/10 hover:text-white">Users and roles</Link>}
-              {g === "Operations" && <Link href="/admin/settings" className="block rounded-lg px-3 py-1.5 hover:bg-white/10 hover:text-white">Website settings</Link>}
+              {modules.filter((m) => m.group === g && (!allowed || allowed.includes(m.key))).map((m) => <Link key={m.key} href={`/admin/${m.key}`} className="block rounded-lg px-3 py-1.5 hover:bg-white/10 hover:text-white">{m.label}</Link>)}
+              {!allowed && g === "People" && <Link href="/admin/users" className="block rounded-lg px-3 py-1.5 hover:bg-white/10 hover:text-white">Users and roles</Link>}
+              {!allowed && g === "Operations" && <Link href="/admin/settings" className="block rounded-lg px-3 py-1.5 hover:bg-white/10 hover:text-white">Website settings</Link>}
             </div>
           ))}
         </nav>
@@ -34,7 +34,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <header className="flex items-center justify-between border-b border-line bg-white px-6 py-3">
           <p className="text-sm text-slate-600">Signed in as <strong>{user.email}</strong> ({role.replace("_", " ").toLowerCase()})</p>
           <div className="flex items-center gap-5">
-            <Link href="/admin/applications" className="relative" aria-label={`${count ?? 0} unread notifications`}><Bell className="h-5 w-5" />{(count ?? 0) > 0 && <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[10px] text-white">{count}</span>}</Link>
+            {!allowed && <Link href="/admin/applications" className="relative" aria-label={`${count ?? 0} unread notifications`}><Bell className="h-5 w-5" />{(count ?? 0) > 0 && <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[10px] text-white">{count}</span>}</Link>}
             <Link href="/" className="text-sm hover:text-brand">View site</Link>
             <SignOutButton />
           </div>

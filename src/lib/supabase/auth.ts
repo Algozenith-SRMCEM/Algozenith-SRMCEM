@@ -1,3 +1,4 @@
+import { access } from "@/lib/permissions";
 import { redirect } from "next/navigation";
 import { createClient, isSupabaseConfigured } from "./server";
 
@@ -7,7 +8,7 @@ export async function getUser() {
   if (!isSupabaseConfigured()) return null;
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
-  return data.user;
+  return data.user?.app_metadata.provider === "google" && data.user.email_confirmed_at ? data.user : null;
 }
 
 export async function requireUser() {
@@ -19,11 +20,9 @@ export async function requireUser() {
 export async function getAdminRole(userId: string) {
   const supabase = await createClient();
   const { data } = await supabase
-    .from("admin_roles")
-    .select("role, modules")
-    .eq("user_id", userId)
-    .maybeSingle();
-  return (data as { role: AdminRole; modules: string[] | null } | null) ?? null;
+    .from("role_assignments").select("role,department")
+    .eq("user_id", userId).is("revoked_at", null).maybeSingle();
+  return data ? access(data.role, data.department) : null;
 }
 
 /** Server-side gate for admin pages and actions. RLS enforces the same rules again in Postgres. */
@@ -34,7 +33,7 @@ export async function requireAdmin(opts?: { write?: boolean; superOnly?: boolean
   if (!admin) redirect("/admin/login?error=forbidden");
   if (opts?.superOnly && admin.role !== "SUPER_ADMIN") redirect("/admin?error=forbidden");
   if (opts?.write && admin.role === "VIEWER") redirect("/admin?error=readonly");
-  if (opts?.module && admin.role === "CONTENT_ADMIN" && admin.modules && !admin.modules.includes(opts.module)) {
+  if (opts?.module && admin.modules && (!admin.modules.includes(opts.module) || (opts.write && opts.module === "audit"))) {
     redirect("/admin?error=module");
   }
   return { user, role: admin.role, modules: admin.modules };

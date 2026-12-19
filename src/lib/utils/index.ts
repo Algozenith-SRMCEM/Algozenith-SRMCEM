@@ -51,5 +51,5 @@ export function str(value: string | string[] | undefined) {
 }
 
 export function safeNext(next?: string | null, fallback = "/dashboard") {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
+  return next && next.startsWith("/") && !next.startsWith("//") && !/[\\\s]/u.test(next) ? next : fallback;
 }
