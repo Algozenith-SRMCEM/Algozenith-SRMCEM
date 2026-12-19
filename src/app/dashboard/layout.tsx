@@ -7,7 +7,6 @@ export const dynamic = "force-dynamic";
 
 const links = [
   { href: "/dashboard", label: "Overview" },
-  { href: "/dashboard/progress", label: "My learning" },
   { href: "/dashboard/registrations", label: "Events and competitions" },
   { href: "/dashboard/projects/new", label: "Submit a project" },
   { href: "/dashboard/profile", label: "Profile" },

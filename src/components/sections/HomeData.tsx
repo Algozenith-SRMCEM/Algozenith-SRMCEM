@@ -26,7 +26,7 @@ export async function CompetitionsShowcase() {
   const { rows } = await fetchRows<CompetitionRow>("competitions", { eq: { status: "published" }, order: { column: "registration_closes" }, limit: 3 });
   return (
     <Section tone="dark">
-      <SectionHeading dark title="Competitions and hackathons" text="DSA contests, weekly challenges, intra-college and inter-college hackathons." action={<ButtonLink href="/competitions" variant="dark">All competitions</ButtonLink>} />
+      <SectionHeading dark title="Competitions and hackathons" text="DSA contests, intra-college and inter-college hackathons." action={<ButtonLink href="/competitions" variant="dark">All competitions</ButtonLink>} />
       {rows.length ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{rows.map((c) => <CompetitionCard key={c.id} c={c} dark />)}</div>
       ) : (

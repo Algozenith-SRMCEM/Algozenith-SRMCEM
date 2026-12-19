@@ -30,9 +30,3 @@ export interface ProjectRow {
   tech_stack: string[] | null; github_url: string | null; live_url: string | null; demo_video_url: string | null;
   member_names: string | null; status: string; featured: boolean;
 }
-export interface TopicRow {
-  id: string; path_id: string; slug: string; title: string; intro: string | null; objectives: string[] | null;
-  prerequisites: string[] | null; outline: string[] | null; practice_problems: { title: string; url: string }[] | null;
-  position: number;
-}
-export interface PathRow { id: string; slug: string; title: string; description: string | null; category: string; position: number }

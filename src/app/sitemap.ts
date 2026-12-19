@@ -8,7 +8,7 @@ const staticPaths = ["", "/about", "/learning", "/learning/roadmap", "/events", 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const dynamic = await Promise.all(
-    [["events", "/events"], ["competitions", "/competitions"], ["announcements", "/announcements"], ["projects", "/projects"], ["learning_topics", "/learning"]]
+    [["events", "/events"], ["competitions", "/competitions"], ["announcements", "/announcements"], ["projects", "/projects"]]
       .map(async ([table, prefix]) => {
         const { rows } = await fetchRows<{ slug: string }>(table, { select: "slug", limit: 500 });
         return rows.map((r) => ({ url: `${base}${prefix}/${r.slug}`, lastModified: new Date() }));

@@ -90,39 +90,6 @@ create table public.competition_results (
   team_id uuid references public.competition_teams(id) on delete set null, rank int, title text not null, notes text,
   published boolean not null default false, created_at timestamptz not null default now()
 );
-create table public.coding_challenges (
-  id uuid primary key default gen_random_uuid(), title text not null, description text, difficulty text not null, topic text not null,
-  deadline timestamptz, practice_url text not null, discussion text,
-  status text not null default 'draft' check (status in ('draft','published','archived')), created_at timestamptz not null default now()
-);
-
--- ---------- learning ----------
-create table public.learning_paths (
-  id uuid primary key default gen_random_uuid(), slug text not null unique, title text not null, description text,
-  category text not null check (category in ('dsa','development','toolkit')), position int not null default 0,
-  status text not null default 'draft' check (status in ('draft','published','archived')), created_at timestamptz not null default now()
-);
-create table public.learning_modules (
-  id uuid primary key default gen_random_uuid(), path_id uuid not null references public.learning_paths(id) on delete cascade,
-  title text not null, position int not null default 0
-);
-create table public.learning_topics (
-  id uuid primary key default gen_random_uuid(), path_id uuid not null references public.learning_paths(id) on delete cascade,
-  module_id uuid references public.learning_modules(id) on delete set null, slug text not null unique, title text not null, intro text,
-  objectives text[], prerequisites text[], outline text[], practice_problems jsonb, position int not null default 0,
-  status text not null default 'draft' check (status in ('draft','published','archived')),
-  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
-);
-create index topics_path_idx on public.learning_topics (path_id, position);
-create table public.learning_resources (
-  id uuid primary key default gen_random_uuid(), topic_id uuid not null references public.learning_topics(id) on delete cascade,
-  title text not null, url text not null, kind text not null check (kind in ('video','doc','article','practice')), position int not null default 0
-);
-create table public.student_learning_progress (
-  user_id uuid not null references auth.users(id) on delete cascade, topic_id uuid not null references public.learning_topics(id) on delete cascade,
-  completed_at timestamptz not null default now(), primary key (user_id, topic_id)
-);
-
 -- ---------- resources ----------
 create table public.resource_categories (id uuid primary key default gen_random_uuid(), slug text not null unique, name text not null);
 create table public.resources (
@@ -233,7 +200,7 @@ grant execute on function public.check_rate_limit(text,int,int) to service_role;
 
 -- updated_at triggers
 do $$ declare t text; begin
-  foreach t in array array['profiles','events','competitions','learning_topics','announcements','membership_applications'] loop
+  foreach t in array array['profiles','events','competitions','announcements','membership_applications'] loop
     execute format('create trigger %1$s_updated before update on public.%1$I for each row execute function public.set_updated_at()', t);
   end loop;
 end $$;
