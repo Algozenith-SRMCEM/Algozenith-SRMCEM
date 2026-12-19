@@ -37,7 +37,7 @@ export default async function CompetitionPage({ params }: { params: Promise<Para
     }
   }
   const { rows: results } = await fetchRows<{ id: string; rank: number | null; title: string; notes: string | null }>("competition_results", { eq: { competition_id: c.id, published: true }, order: { column: "rank" } });
-  const now = Date.now();
+  const now = new Date().getTime();
   const open = (!c.registration_opens || now >= new Date(c.registration_opens).getTime()) && (!c.registration_closes || now <= new Date(c.registration_closes).getTime());
 
   return (

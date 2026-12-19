@@ -30,85 +30,16 @@ function toLanyardMember(m: TeamMemberRow, index: number): LanyardMember {
   };
 }
 
-const PLACEHOLDER_TEAM: LanyardMember[] = [
-  {
-    id: "chapter-lead",
-    name: "Aarav Sharma",
-    role: "Chapter Lead",
-    team: "AlgoZenith · Leadership",
-    tone: 1,
-    image: "https://cdn.21st.dev/assets/mirror/b3/b30528dd471f65d68c0a32c02007e30235fb6f0292b70cee0b8ce8efc65a0370.jpg",
-    bio: "Coordinates chapter initiatives, faculty mentorship, and campus-wide technical events.",
-    tags: ["Leadership", "DSA", "SRMCEM"],
-    links: [{ label: "LinkedIn", href: "#" }, { label: "GitHub", href: "#" }],
-  },
-  {
-    id: "tech-lead",
-    name: "Ananya Verma",
-    role: "Technical Lead",
-    team: "AlgoZenith · Technical",
-    tone: 2,
-    image: "https://cdn.21st.dev/assets/mirror/01/0129a921379e99ffcfab45433afaff19fce694d988053594aca9f81bdc84030b.jpg",
-    bio: "Designs DSA problem sheets, leads weekly coding sessions, and mentors student builds.",
-    tags: ["C++", "Next.js", "Mentorship"],
-    links: [{ label: "LinkedIn", href: "#" }, { label: "GitHub", href: "#" }],
-  },
-  {
-    id: "cp-lead",
-    name: "Rohan Gupta",
-    role: "Competitive Programming Lead",
-    team: "AlgoZenith · Contests",
-    tone: 3,
-    image: "https://cdn.21st.dev/assets/mirror/3c/3cfeb559f917fcbdf360c177307aff2a9ea4db2f283175f2079d152d8e66a16e.jpg",
-    bio: "Runs bi-weekly rated contests and editorial walkthroughs for first- and second-year coders.",
-    tags: ["Algorithms", "Graphs", "DP"],
-    links: [{ label: "LinkedIn", href: "#" }, { label: "GitHub", href: "#" }],
-  },
-  {
-    id: "web-lead",
-    name: "Priya Mishra",
-    role: "Full-Stack Lead",
-    team: "AlgoZenith · Web",
-    tone: 4,
-    image: "https://cdn.21st.dev/assets/mirror/31/3192d5cfd93963226a5f4c8a6a8cbc6913f975b44ac4e39299fe57ee85367f1e.jpg",
-    bio: "Guides students from HTML/CSS basics to shipping full-stack hackathon projects.",
-    tags: ["React", "TypeScript", "Postgres"],
-    links: [{ label: "LinkedIn", href: "#" }, { label: "GitHub", href: "#" }],
-  },
-  {
-    id: "events-lead",
-    name: "Kabir Singh",
-    role: "Event Management Lead",
-    team: "AlgoZenith · Operations",
-    tone: 5,
-    image: "https://cdn.21st.dev/assets/mirror/3f/3f7507b8577ffc6f2647006f918735f239d409fe50c5e74c70b924bf618fbcd9.jpg",
-    bio: "Organizes campus bootcamps, speaker sessions, and 24-hour intra-college hackathons.",
-    tags: ["Hackathons", "Workshops"],
-    links: [{ label: "LinkedIn", href: "#" }],
-  },
-  {
-    id: "design-lead",
-    name: "Meera Tiwari",
-    role: "Creative & Design Lead",
-    team: "AlgoZenith · Design",
-    tone: 1,
-    image: "https://cdn.21st.dev/assets/mirror/a2/a23846f7e9338b8b753b523dcb11db8cb275e76e13eaf1bb738590728f892970.jpg",
-    bio: "Shapes the chapter's visual identity, event posters, and UI/UX review sessions.",
-    tags: ["UI/UX", "Figma", "Brand"],
-    links: [{ label: "LinkedIn", href: "#" }],
-  },
-];
-
 export default async function TeamPage() {
   const { rows } = await fetchRows<TeamMemberRow>("team_members", { eq: { status: "published" }, order: { column: "position" } });
   const current = rows.filter((r) => !r.is_alumni);
   const alumni = rows.filter((r) => r.is_alumni);
-  const railItems = current.length > 0 ? current.slice(0, 8).map(toLanyardMember) : PLACEHOLDER_TEAM;
+  const railItems = current.slice(0, 8).map(toLanyardMember);
 
   return (
     <>
       <PageHeader title="Our team" text="The people behind the chapter's learning, events and community." />
-      <TeamLanyardRail
+      {railItems.length > 0 && <TeamLanyardRail
         items={railItems}
         eyebrow={`Chapter Team · ${railItems.length} ${railItems.length === 1 ? "member" : "members"}`}
         heading="Meet the people running the chapter."
@@ -116,7 +47,7 @@ export default async function TeamPage() {
         autoplay
         action={<ButtonLink href="/join">Join the team</ButtonLink>}
         className="border-b border-line"
-      />
+      />}
       <Section tone="light">
         {rows.length === 0 && <EmptyState title="Team profiles are coming soon" text="Profiles appear here once the chapter publishes them." />}
         {sections.map((s) => {
