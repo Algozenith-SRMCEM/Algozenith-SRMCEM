@@ -140,3 +140,4 @@ create policy read_meeting on public.event_meetings for select to authenticated 
 insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types) values
   ('certificate-templates','certificate-templates',false,10485760,array['application/pdf','image/jpeg']),
   ('attendance-imports','attendance-imports',false,5242880,array['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+grant execute on function public.event_access(uuid,text) to authenticated;

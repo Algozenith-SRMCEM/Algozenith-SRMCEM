@@ -281,3 +281,15 @@ do $$ declare t text; begin
     execute format('create trigger %1$s_updated before update on public.%1$I for each row execute function public.set_updated_at()', t);
   end loop;
 end $$;
+
+-- Keep all chapter records private between migration transactions.
+do $$ declare t text; begin
+  foreach t in array array['profiles','role_assignments','departments','academic_years','admin_invitations','events','event_documents','event_registrations','competitions','competition_teams','competition_team_members','competition_results',
+    'resource_categories','resources','saved_resources',
+    'team_members','mentors','gallery_albums','gallery_media','announcements','blog_posts','success_stories','achievements','membership_applications','projects','project_members',
+    'opportunities','newsletter_subscribers','contact_messages','notifications','audit_logs','site_settings','rate_limits'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('revoke all on public.%I from anon, authenticated',t);
+    execute format('grant select,insert,update,delete on public.%I to authenticated, service_role',t);
+  end loop;
+end $$;

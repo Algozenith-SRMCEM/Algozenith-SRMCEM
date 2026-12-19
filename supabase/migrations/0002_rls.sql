@@ -1,15 +1,4 @@
 -- Row Level Security. Frontend checks are never trusted; these policies are the real gate.
-do $$ declare t text; begin
-  foreach t in array array['profiles','role_assignments','departments','academic_years','admin_invitations','events','event_documents','event_registrations','competitions','competition_teams','competition_team_members','competition_results',
-    'resource_categories','resources','saved_resources',
-    'team_members','mentors','gallery_albums','gallery_media','announcements','blog_posts','success_stories','achievements','membership_applications','projects','project_members',
-    'opportunities','newsletter_subscribers','contact_messages','notifications','audit_logs','site_settings','rate_limits'] loop
-    execute format('alter table public.%I enable row level security', t);
-    execute format('revoke all on public.%I from anon, authenticated',t);
-    execute format('grant select,insert,update,delete on public.%I to authenticated, service_role',t);
-  end loop;
-end $$;
-
 -- Legacy global content policies are restricted to the two Super Admins.
 do $$ declare t text; begin
   foreach t in array array['event_documents','competitions','competition_results',
@@ -34,8 +23,9 @@ create policy "public announcements" on public.announcements for select to anon,
 create policy "public stories" on public.success_stories for select to anon, authenticated using (status = 'published' and verified);
 create policy "public achievements" on public.achievements for select to anon, authenticated using (status = 'published');
 create policy "public opportunities" on public.opportunities for select to anon, authenticated using (status = 'open');
+create policy community_settings on public.site_settings for select to authenticated using (key = 'whatsapp_url');
 create policy "public settings" on public.site_settings for select to anon, authenticated using
-  (key in ('github_url','linkedin_url','instagram_url','contact_email','maintenance','maintenance_message'));
+  (key in ('github_url','linkedin_url','instagram_url','contact_email','contact_phone','address','footer_note','maintenance','maintenance_message'));
 create policy "public approved projects" on public.projects for select to anon, authenticated using (status = 'approved');
 
 -- Profiles are never a teammate directory. Google email is maintained by Auth.
@@ -46,7 +36,7 @@ create policy roster_terms on public.academic_years for select to anon, authenti
 create policy own_assignment on public.role_assignments for select to authenticated using (user_id = auth.uid() or public.is_super());
 create policy invitation_review on public.admin_invitations for select to authenticated using (public.is_super());
 
-create policy event_review on public.events for select to authenticated using (public.is_super());
+
 create policy manage_events on public.events for all to authenticated using (public.is_super())
   with check (public.is_super() and (status <> 'published' or public.has_role('{chapter_lead}')));
 
@@ -128,3 +118,23 @@ grant update (full_name,phone,branch,year,github_url,linkedin_url,bio,avatar_url
 -- Public demo rows must never appear in regular discovery queries.
 create policy hide_demo_events on public.events as restrictive for select to anon, authenticated using (not is_demo);
 create policy hide_demo_contests on public.competitions as restrictive for select to anon, authenticated using (not is_demo);
+
+-- Published content may be maintained directly by the owning team.
+do $$ declare t text; scope text; begin
+  for t,scope in select * from (values
+    ('resources','technical'), ('resource_categories','technical'),
+    ('gallery_media','photography'), ('gallery_albums','photography'),
+    ('announcements','creative'), ('achievements','creative'), ('mentors','pr')
+  ) as ownership(table_name,department) loop
+    execute format(
+      'create policy department_content on public.%I for all to authenticated
+       using (public.has_role(''{department_lead,coordinator}'',%L))
+       with check (public.has_role(''{department_lead,coordinator}'',%L))',t,scope,scope);
+  end loop;
+end $$;
+
+-- Role assignment writes stay server-only. The bridge must never accept legacy writes.
+revoke insert,update,delete on public.role_assignments, public.admin_invitations from authenticated;
+grant execute on function public.has_role(public.chapter_role[],text), public.is_super(), public.is_admin(),
+  public.can_edit(), public.is_team_member(uuid) to authenticated;
+grant execute on function public.event_registration_count(uuid) to anon, authenticated;

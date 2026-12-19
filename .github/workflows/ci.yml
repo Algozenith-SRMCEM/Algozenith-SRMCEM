@@ -28,3 +28,29 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+  database:
+    name: Database checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: chapter_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d chapter_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Apply migrations, replay demo seed and test roles
+        env:
+          PGPASSWORD: local-ci-only
+        run: |
+          for file in supabase/tests/bootstrap.sql supabase/migrations/*.sql supabase/seed.sql supabase/seed.sql supabase/tests/policies.sql; do
+            psql -X -v ON_ERROR_STOP=1 -h localhost -U postgres -d chapter_test -f "$file"
+          done
