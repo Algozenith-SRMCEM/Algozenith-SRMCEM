@@ -111,6 +111,7 @@ select pg_temp.check_that(not exists(select from event_registrations), 'no volun
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000006';
 select pg_temp.check_that(not event_access('00000000000000000000000000000010','attendance'), 'expired permission');
 select pg_temp.check_that((select count(*)=2 from event_registrations), 'coordinator export');
+insert into storage.objects(bucket_id,name) values ('resource-files','resources/fixture.pdf');
 insert into resource_categories(slug,name) values ('fixture-resources','Fixture');
 do $$ begin
   begin insert into gallery_albums(slug,title) values ('unauthorized','Fixture'); raise exception 'cross-department write';
@@ -130,4 +131,35 @@ end $$;
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000003';
 update events set status='published' where slug='draft';
 select pg_temp.check_that(exists(select from events where slug='draft' and status='published'), 'chapter approval');
+
+-- Google invitations are matched against the verified identity, not editable metadata.
+select invite_organizer('fixture2@example.invalid','coordinator','technical');
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000002';
+select pg_temp.check_that(not accept_chapter_invitation(),'unverified denied');
+do $$ begin
+  begin perform invite_organizer('student@example.invalid','chapter_lead','leadership');
+    raise exception 'student invitation accepted';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+update auth.users set email_confirmed_at=now() where id=auth.uid();
+insert into auth.identities values(auth.uid(),'google','{"email":"fixture2@example.invalid","email_verified":true}');
+set local role authenticated;
+select pg_temp.check_that(accept_chapter_invitation(),'invitation applied');
+select pg_temp.check_that(not accept_chapter_invitation(),'claim is one time');
+select pg_temp.check_that(has_role('{coordinator}','technical'),'technical grant');
+reset role;
+do $$ begin
+  begin delete from auth.users where id=auth.uid();
+    raise exception 'active organizer deleted' using errcode='23514';
+  exception when raise_exception then
+    if sqlerrm <> 'Transfer active responsibilities before deletion' then raise; end if;
+  end;
+end $$;
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000003';
+select revoke_organizer(id,false) from role_assignments where user_id='00000000000000000000000000000002';
+reset role;
+delete from auth.users where id='00000000000000000000000000000002';
+select pg_temp.check_that(not exists(select from profiles where id='00000000000000000000000000000002'),'profile cascade');
 rollback;

@@ -19,7 +19,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       {error && <p role="alert">{error === "invite" ? "Invitation could not be applied. Contact the Chapter Lead." : "Deletion could not be completed. Check the confirmation and transfer active responsibilities first."}</p>}
       <ProfileForm next={next ? safeNext(next) : undefined} defaults={{
         institution: p?.institution ?? "", course: p?.course ?? "", graduationYear: String(p?.graduation_year ?? ""),
-        roll: p?.roll_number ?? "", interests: p?.interests?.join(", ") ?? "", fullName: p?.full_name ?? "", phone: p?.phone ?? "", branch: p?.branch ?? "", year: p?.year ? (String(p.year) as "1") : "", githubUrl: p?.github_url ?? "", linkedinUrl: p?.linkedin_url ?? "", bio: p?.bio ?? "" }} />
+        roll: p?.roll_number ?? "", interests: p?.interests?.join(", ") ?? "", fullName: p?.full_name ?? "", phone: p?.phone ?? "", branch: p?.branch ?? "", year: p?.year ? (String(p.year) as "1") : undefined, githubUrl: p?.github_url ?? "", linkedinUrl: p?.linkedin_url ?? "", bio: p?.bio ?? "" }} />
       <details className="mt-10">
         <summary>Delete account</summary>
         <form action={deleteAccount} className="space-y-3">

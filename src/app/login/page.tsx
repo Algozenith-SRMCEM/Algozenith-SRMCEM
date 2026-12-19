@@ -5,7 +5,7 @@ import { safeNext } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Log in", robots: { index: false } };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string; deleted?: string; error?: string }> }) {
   const sp = await searchParams;
   return (
     <Container className="py-16">

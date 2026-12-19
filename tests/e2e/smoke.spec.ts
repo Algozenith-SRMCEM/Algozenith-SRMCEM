@@ -31,3 +31,12 @@ test("roadmap links to the public resource library", async ({ page }) => {
   await expect(page).toHaveURL(/\/resources$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
+
+test("legacy registration leads to Google sign-in without password inputs", async ({ page }) => {
+  await page.goto("/register");
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeDisabled();
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await page.goto("/auth/callback");
+  await expect(page).toHaveURL(/login\?error=link/);
+});
