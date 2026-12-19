@@ -1,6 +1,6 @@
 # Development roadmap
 
-Planning complete. [D0](d0_audit.md) merged via [PR #3](https://github.com/Algozenith-SRMCEM/Algozenith-SRMCEM/pull/3). [D1](d1_setup.md) is in review via [PR #4](https://github.com/Algozenith-SRMCEM/Algozenith-SRMCEM/pull/4). Hosted setup is pending. D2–D12 have not started. No fixed deadline. Record evidence and PR links as work proceeds.
+Planning complete. [D0](d0_audit.md) merged via [PR #3](https://github.com/Algozenith-SRMCEM/Algozenith-SRMCEM/pull/3). [D1](d1_setup.md) merged via [PR #4](https://github.com/Algozenith-SRMCEM/Algozenith-SRMCEM/pull/4). All eight hosted D1 checks passed. [D2](d2_setup.md) is in review on feature/d2-authentication-permissions. D3–D12 have not started. No fixed deadline. Record evidence and PR links as work proceeds.
 
 | Phase | Branch suffix | Exit condition |
 |---|---|---|

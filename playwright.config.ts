@@ -9,6 +9,7 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: false,
     env: {
+      NEXT_PUBLIC_SITE_URL: baseURL,
       NEXT_PUBLIC_SUPABASE_URL: "",
       NEXT_PUBLIC_SUPABASE_ANON_KEY: "",
       SUPABASE_SERVICE_ROLE_KEY: "",
