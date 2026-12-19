@@ -1,6 +1,6 @@
 # AlgoZenith SRMCEM • Project plan
 
-18 December 2026 · Planning complete · Implementation pending explicit D0 instruction
+18 December 2026 · Planning complete · D0 in review via [PR #3](https://github.com/Algozenith-SRMCEM/Algozenith-SRMCEM/pull/3)
 
 The chapter runs about one event monthly. Plan for typical groups of 80 offline or 100 online and rehearse the 300-person SIH case. The goal is a ₹0 English event and community website for students from all colleges. Preserve the interactive ID cards and existing visual identity.
 

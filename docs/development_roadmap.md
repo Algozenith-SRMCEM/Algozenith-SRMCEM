@@ -1,6 +1,6 @@
 # Development roadmap
 
-Planning complete. D0–D12 are pending. No fixed deadline. Record evidence and PR links as work proceeds.
+Planning complete. [D0](d0_audit.md) is in review via [PR #3](https://github.com/Algozenith-SRMCEM/Algozenith-SRMCEM/pull/3). D1–D12 are pending. No fixed deadline. Record evidence and PR links as work proceeds.
 
 | Phase | Branch suffix | Exit condition |
 |---|---|---|
