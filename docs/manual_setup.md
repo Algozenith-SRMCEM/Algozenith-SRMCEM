@@ -1,0 +1,17 @@
+# Manual checklist by phase
+
+Record completion in the relevant PR. Never post credentials or participant data.
+
+- [ ] D0 — Confirm GitHub installation access, reviewers and required checks once CI exists.
+- [ ] D1 — Create the club-controlled Supabase project. Review schema and recovery, apply migrations and configure server secrets using the audited environment example.
+- [ ] D2 — Configure Google OAuth callbacks, bootstrap both Super Admins and prepare controlled identities for each role.
+- [ ] D3 — Supply approved portraits, roster, real event copy and links. Verify both supplied logos and lanyard interactions.
+- [ ] D4 — Test each student account on mobile and confirm no public profiles.
+- [ ] D5 — Rehearse role transfer, log visibility and maintenance recovery.
+- [ ] D6 — Test both registration modes, year filters, approval and cancellation.
+- [ ] D7 — Scan with multiple phones and compare with a manual register.
+- [ ] D8 — Provide PDF and JPG examples plus anonymized rows. Review long names and print output.
+- [ ] D9 — Authorize Sheets, review Apps Script permissions and test delivery to controlled inboxes.
+- [ ] D10 — Check public album permissions, contact details and announcements.
+- [ ] D11 — Install the PWA, save a pass, test offline and log out.
+- [ ] D12 — Verify hosting eligibility, backups, privacy review, production settings and final acceptance before launch.
