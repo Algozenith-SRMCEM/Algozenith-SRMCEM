@@ -48,7 +48,7 @@ export default async function EventPage({ params }: { params: Promise<Params> })
   const { rows: questions } = await fetchRows<{ id: string; prompt: string; required: boolean; options: string[] | null }>(
     "registration_questions", { eq: { event_id: e.id }, order: { column: "position" } });
   const { rows: docs } = await fetchRows<{ id: string; title: string; url: string }>("event_documents", { eq: { event_id: e.id } });
-  const { rows: photos } = await fetchRows<{ id: string; url: string; caption: string | null }>("gallery_media", { eq: { event_id: e.id }, limit: 6 });
+  const { rows: photos } = await fetchRows<{ id: string; url: string; caption: string | null }>("gallery_media", { select: "id,url,caption,gallery_albums!inner(status)", eq: { event_id: e.id, "gallery_albums.status": "published" }, limit: 6 });
 
   return (
     <>

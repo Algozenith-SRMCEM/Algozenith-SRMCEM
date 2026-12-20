@@ -104,6 +104,7 @@ export const modules: AdminModule[] = [
     ] },
   { key: "gallery", label: "Gallery albums", table: "gallery_albums", titleField: "title", group: "Content", slugFrom: "title", statusField: "status", statuses: CONTENT, publishedStatus: "published", columns: ["title", "category", "status"],
     fields: [
+      { name: "drive_url", label: "Public Google Drive album", type: "url", hint: "Check visitor permissions and portrait consent before publishing." },
       { name: "title", label: "Album title", type: "text", required: true },
       { name: "category", label: "Category", type: "select", required: true, options: ["Workshops", "Bootcamps", "Hackathons", "Competitions", "Orientation", "Team Activities", "Guest Sessions"] },
       { name: "event_id", label: "Related event", type: "relation", relation: { table: "events", label: "title" } },

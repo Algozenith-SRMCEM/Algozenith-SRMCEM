@@ -69,7 +69,7 @@ export async function saveRecord(moduleKey: string, id: string | null, formData:
       }
       else if (f.type === "number") { const n = Number(text); if (!Number.isFinite(n)) errors.push(`${f.label} must be a number.`); else payload[f.name] = n; }
       else if (f.type === "datetime") { const d = new Date(text + "+05:30"); if (isNaN(d.getTime())) errors.push(`${f.label} is not a valid date.`); else payload[f.name] = d.toISOString(); }
-      else if (f.type === "url") { if (!z.string().url().safeParse(text).success) errors.push(`${f.label} must be a full link starting with https://`); else payload[f.name] = text; }
+      else if (f.type === "url") { if (!z.url({ protocol: /^https$/ }).safeParse(text).success || (f.name === "drive_url" && new URL(text).hostname !== "drive.google.com")) errors.push(`${f.label} must be a full link starting with https://`); else payload[f.name] = text; }
       else if (f.type === "tags") payload[f.name] = text.split("\n").map((s) => s.trim()).filter(Boolean);
       else if (f.type === "select") { if (f.options && !f.options.includes(text)) errors.push(`${f.label} has an invalid value.`); else payload[f.name] = text; }
       else payload[f.name] = text;
@@ -120,7 +120,13 @@ export async function deleteRecord(moduleKey: string, id: string) {
 export async function saveSettings(formData: FormData) {
   await requireAdmin({ write: true, module: "settings" });
   const keys = ["contact_email", "contact_phone", "address", "github_url", "linkedin_url", "instagram_url", "whatsapp_url", "footer_note"];
-  const rows = keys.map((key) => ({ key, value: String(formData.get(key) ?? "").trim() })).filter((r) => r.value || r.key === "whatsapp_url");
+  const rows = keys.map((key) => ({ key, value: String(formData.get(key) ?? "").trim() }));
+  for (const {key,value} of rows) {
+    if (!value) continue;
+    if (key === "contact_email" && !z.email().safeParse(value).success) redirect("/admin/settings?error=Invalid+email");
+    if (key.endsWith("_url") && key !== "whatsapp_url" && !z.url({ protocol:/^https$/ }).safeParse(value).success)
+      redirect("/admin/settings?error=Use+valid+HTTPS+links");
+  }
   const invites = rows.find((r) => r.key === "whatsapp_url")?.value;
   if (invites && !communityLinks(invites).length) redirect("/admin/settings?error=Invalid+WhatsApp+invites");
   const supabase = await createClient();
