@@ -41,3 +41,11 @@
   .label { @apply mb-1 block font-ui text-sm font-medium text-ink; }
   .field-error { @apply mt-1 text-xs text-red-700; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-title { animation: chapter-rise 500ms ease-out; }
+  @keyframes chapter-rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

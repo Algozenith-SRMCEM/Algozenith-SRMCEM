@@ -76,7 +76,7 @@ export const modules: AdminModule[] = [
     fields: [
       { name: "full_name", label: "Full name", type: "text", required: true },
       { name: "designation", label: "Designation", type: "text", required: true },
-      { name: "section", label: "Section", type: "select", required: true, options: ["Chapter Leadership", "Technical Team", "Event Management", "PR and Marketing", "Creative Design", "Video and Photography", "Content and Social Media", "Faculty Coordinator"] },
+      { name: "section", label: "Section", type: "select", required: true, options: ["Public Relations", "Content, Design and Social Media", "Photography", "Chapter Leadership", "Technical Team", "Event Management", "PR and Marketing", "Creative Design", "Video and Photography", "Content and Social Media", "Faculty Coordinator"] },
       { name: "branch", label: "Branch", type: "text" },
       { name: "academic_year", label: "Academic year", type: "text" },
       { name: "bio", label: "Short introduction", type: "textarea" },

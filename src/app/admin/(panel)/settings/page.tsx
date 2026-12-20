@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Website settings" };
 
 const fields: [string, string][] = [
   ["contact_email", "Contact email"], ["contact_phone", "Contact phone"], ["address", "Address"], ["github_url", "GitHub link"],
-  ["linkedin_url", "LinkedIn link"], ["instagram_url", "Instagram link"], ["whatsapp_url", "WhatsApp community link"], ["footer_note", "Footer note"],
+  ["linkedin_url", "LinkedIn link"], ["instagram_url", "Instagram link"], ["whatsapp_url", "WhatsApp invite or JSON map of year numbers (1–5) to invite URLs"], ["footer_note", "Footer note"],
 ];
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

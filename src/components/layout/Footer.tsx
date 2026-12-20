@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Github, Linkedin, Instagram, Mail } from "lucide-react";
-import { Logo } from "@/components/ui/Logo";
+import { Crest, Logo } from "@/components/ui/Logo";
 import { Container } from "@/components/ui/Section";
 import { footerLinks, site } from "@/config/site";
 import { NewsletterForm } from "@/features/forms/NewsletterForm";
@@ -16,7 +16,8 @@ export function Footer({ settings }: { settings: Record<string, string> }) {
     <footer className="bg-navy text-slate-300">
       <Container className="grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
-          <Logo dark />
+          <Logo />
+          <Crest />
           <p className="text-sm leading-relaxed">{site.description}</p>
           <p className="text-xs">AlgoZenith (parent platform) &rarr; SRMCEM Chapter (campus community)</p>
           {socials.length > 0 && (

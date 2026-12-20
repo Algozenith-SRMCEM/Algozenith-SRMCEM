@@ -10,7 +10,19 @@ import type { TeamMemberRow } from "@/types";
 export const metadata: Metadata = { title: "Our Team", description: "The students and faculty who run the AlgoZenith SRMCEM Chapter." };
 export const revalidate = 600;
 
-const sections = ["Chapter Leadership", "Technical Team", "Event Management", "PR and Marketing", "Creative Design", "Video and Photography", "Content and Social Media", "Faculty Coordinator"];
+const departments: Record<string, string> = {
+  leadership: "Chapter Leadership", technical: "Technical Team", events: "Event Management",
+  pr: "Public Relations", creative: "Content, Design and Social Media", photography: "Photography",
+};
+const legacy: Record<string, string> = {
+  "PR and Marketing": departments.pr, "Creative Design": departments.creative,
+  "Content and Social Media": departments.creative, "Video and Photography": departments.photography,
+};
+
+function section(m: TeamMemberRow) {
+  if (m.section === "Faculty Coordinator") return m.section;
+  return departments[m.department ?? ""] ?? legacy[m.section] ?? m.section;
+}
 
 function toLanyardMember(m: TeamMemberRow, index: number): LanyardMember {
   const links = [
@@ -21,7 +33,7 @@ function toLanyardMember(m: TeamMemberRow, index: number): LanyardMember {
     id: m.id,
     name: m.full_name,
     role: m.designation,
-    team: [m.section, m.branch, m.academic_year].filter(Boolean).join(" · "),
+    team: [section(m), m.branch, m.academic_year].filter(Boolean).join(" · "),
     image: m.photo_url ?? "",
     bio: m.bio ?? undefined,
     tags: m.skills ?? undefined,
@@ -30,31 +42,48 @@ function toLanyardMember(m: TeamMemberRow, index: number): LanyardMember {
   };
 }
 
-export default async function TeamPage() {
+export default async function TeamPage({ searchParams }: { searchParams: Promise<{ group?: string }> }) {
   const { rows } = await fetchRows<TeamMemberRow>("team_members", { eq: { status: "published" }, order: { column: "position" } });
   const current = rows.filter((r) => !r.is_alumni);
   const alumni = rows.filter((r) => r.is_alumni);
-  const railItems = current.slice(0, 8).map(toLanyardMember);
+  const sections = [...new Set([...Object.values(departments), ...current.map(section)])]
+    .filter((name) => current.some((member) => section(member) === name));
+  const { group } = await searchParams;
+  const selected = sections.find((name) => name === group);
+  const railItems = current.filter((member) => !selected || section(member) === selected).map(toLanyardMember);
 
   return (
     <>
       <PageHeader title="Our team" text="The people behind the chapter's learning, events and community." />
-      {railItems.length > 0 && <TeamLanyardRail
+      {sections.length > 0 && (
+        <nav aria-label="Filter team" className="flex flex-wrap justify-center gap-3 p-5">
+          {["All", ...sections].map((name) => {
+            const active = (selected ?? "All") === name;
+            return (
+              <ButtonLink key={name} href={name === "All" ? "/team" : "/team?group=" + encodeURIComponent(name)}
+                variant={active ? "primary" : "secondary"} aria-current={active ? "page" : undefined}>
+                {name}
+              </ButtonLink>
+            );
+          })}
+        </nav>
+      )}
+      {railItems.length > 0 && <TeamLanyardRail key={selected ?? "all"}
         items={railItems}
         eyebrow={`Chapter Team · ${railItems.length} ${railItems.length === 1 ? "member" : "members"}`}
         heading="Meet the people running the chapter."
         caption="Brush along the rail to meet someone, pull a badge down, click to flip it."
         autoplay
-        action={<ButtonLink href="/join">Join the team</ButtonLink>}
+        action={<ButtonLink href="/join">Join Organizing Team</ButtonLink>}
         className="border-b border-line"
       />}
       <Section tone="light">
         {rows.length === 0 && <EmptyState title="Team profiles are coming soon" text="Profiles appear here once the chapter publishes them." />}
-        {sections.map((s) => {
-          const list = current.filter((r) => r.section === s);
+        {sections.filter((s) => !selected || selected === s).map((s) => {
+          const list = current.filter((r) => section(r) === s);
           return list.length ? <Group key={s} title={s} list={list} /> : null;
         })}
-        {alumni.length > 0 && <Group title="Alumni and former leadership" list={alumni} />}
+        {!selected && alumni.length > 0 && <Group title="Alumni and former leadership" list={alumni} />}
       </Section>
     </>
   );

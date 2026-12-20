@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { fetchRows } from "@/lib/data";
 import type { CompetitionRow, EventRow, PostRow, ProjectRow } from "@/types";
-import { Section, SectionHeading, EmptyState } from "@/components/ui/Section";
+import { Section, SectionHeading } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
 import { CompetitionCard, EventCard, PostCard, ProjectCard } from "@/components/cards/Cards";
 import { StoriesCarousel, type Story } from "./Stories";
@@ -10,28 +10,22 @@ export async function UpcomingEvents() {
   const { rows } = await fetchRows<EventRow>("events", {
     eq: { status: "published" }, gte: { starts_at: new Date().toISOString() }, order: { column: "starts_at" }, limit: 3,
   });
+  if (!rows.length) return null;
   return (
     <Section tone="white">
       <SectionHeading title="Upcoming events" text="Workshops, bootcamps and talks you can register for." action={<ButtonLink href="/events" variant="secondary">All events</ButtonLink>} />
-      {rows.length ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{rows.map((e) => <EventCard key={e.id} e={e} />)}</div>
-      ) : (
-        <EmptyState title="No upcoming events yet" text="New events appear here as soon as the chapter publishes them." action={<ButtonLink href="/events" variant="secondary">Browse past events</ButtonLink>} />
-      )}
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{rows.map((e) => <EventCard key={e.id} e={e} />)}</div>
     </Section>
   );
 }
 
 export async function CompetitionsShowcase() {
   const { rows } = await fetchRows<CompetitionRow>("competitions", { eq: { status: "published" }, order: { column: "registration_closes" }, limit: 3 });
+  if (!rows.length) return null;
   return (
     <Section tone="dark">
       <SectionHeading dark title="Competitions and hackathons" text="DSA contests, intra-college and inter-college hackathons." action={<ButtonLink href="/competitions" variant="dark">All competitions</ButtonLink>} />
-      {rows.length ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{rows.map((c) => <CompetitionCard key={c.id} c={c} dark />)}</div>
-      ) : (
-        <p className="rounded-xl border border-white/10 bg-navy-card p-8 text-center text-slate-300">No competitions are open right now. Check back soon.</p>
-      )}
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{rows.map((c) => <CompetitionCard key={c.id} c={c} dark />)}</div>
     </Section>
   );
 }
@@ -82,14 +76,11 @@ export async function Achievements() {
 
 export async function FeaturedProjects() {
   const { rows } = await fetchRows<ProjectRow>("projects", { eq: { status: "approved" }, order: { column: "created_at", ascending: false }, limit: 3 });
+  if (!rows.length) return null;
   return (
     <Section tone="light">
       <SectionHeading title="Student projects" text="Things SRMCEM students have built." action={<ButtonLink href="/projects" variant="secondary">All projects</ButtonLink>} />
-      {rows.length ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{rows.map((p) => <ProjectCard key={p.id} p={p} />)}</div>
-      ) : (
-        <EmptyState title="No projects showcased yet" text="Students can submit their work from the dashboard. Approved projects appear here." action={<ButtonLink href="/dashboard/projects/new">Submit a project</ButtonLink>} />
-      )}
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{rows.map((p) => <ProjectCard key={p.id} p={p} />)}</div>
     </Section>
   );
 }
@@ -115,14 +106,11 @@ export async function GalleryPreview() {
 
 export async function LatestAnnouncements() {
   const { rows } = await fetchRows<PostRow>("announcements", { eq: { status: "published" }, order: { column: "published_at", ascending: false }, limit: 3 });
+  if (!rows.length) return null;
   return (
     <Section tone="light">
       <SectionHeading title="Announcements" action={<ButtonLink href="/announcements" variant="secondary">All announcements</ButtonLink>} />
-      {rows.length ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{rows.map((p) => <PostCard key={p.id} p={p} />)}</div>
-      ) : (
-        <EmptyState title="Nothing announced yet" text="Event updates, hackathon openings and articles will appear here." />
-      )}
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{rows.map((p) => <PostCard key={p.id} p={p} />)}</div>
     </Section>
   );
 }

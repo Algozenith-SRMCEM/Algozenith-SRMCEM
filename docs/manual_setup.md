@@ -6,7 +6,7 @@ Record completion in the relevant PR. Never post credentials or participant data
 - [ ] D0 — Confirm reviewers and require Website checks on main.
 - [ ] D1 — Follow the [fresh database runbook](d1_setup.md). Create the club-controlled Supabase project. Review schema and recovery, apply migrations and configure server secrets using the audited environment example.
 - [ ] D2 — Follow the [Google setup guide](d2_setup.md). Configure Google OAuth callbacks, bootstrap both Super Admins and prepare controlled identities for each role.
-- [ ] D3 — Supply approved portraits, roster, real event copy and links. Verify both supplied logos and lanyard interactions.
+- [ ] [D3](d3_setup.md) — Supply approved portraits, roster, real event copy and links. Verify both supplied logos and lanyard interactions.
 - [ ] D4 — Test each student account on mobile and confirm no public profiles.
 - [ ] D5 — Rehearse role transfer, log visibility and maintenance recovery.
 - [ ] D6 — Test both registration modes, year filters, approval and cancellation.

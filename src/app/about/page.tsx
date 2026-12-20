@@ -1,3 +1,4 @@
+import { Crest } from "@/components/ui/Logo";
 import type { Metadata } from "next";
 import { PageHeader, Section } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
@@ -12,6 +13,7 @@ export default function AboutPage() {
       <Section tone="white">
         <div className="grid gap-10 lg:grid-cols-2">
           <div className="space-y-4 leading-relaxed text-slate-700">
+            <Crest />
             <h2 className="text-2xl font-extrabold text-ink">Parent platform and campus chapter</h2>
             <p>AlgoZenith is a technology learning platform focused primarily on DSA and development. The SRMCEM Chapter brings that learning philosophy to campus through structured learning initiatives, hands-on activities, mentorship, events and competitions.</p>
             <p>The chapter website is the public home for that work: a place to learn, register, compete, showcase projects and find people to learn with.</p>
@@ -29,7 +31,7 @@ export default function AboutPage() {
             <div key={p.title} className="rounded-xl border border-line bg-white p-6"><dt className="font-heading text-lg font-bold">{p.title}</dt><dd className="mt-2 text-sm leading-relaxed text-slate-600">{p.text}</dd></div>
           ))}
         </dl>
-        <div className="mt-10 flex gap-3"><ButtonLink href="/learning/roadmap">See the first-year roadmap</ButtonLink><ButtonLink href="/join" variant="secondary">Join the chapter</ButtonLink></div>
+        <div className="mt-10 flex flex-wrap gap-3"><ButtonLink href="/learning/roadmap">See the first-year roadmap</ButtonLink><ButtonLink href="/join" variant="secondary">Join Organizing Team</ButtonLink></div>
       </Section>
     </>
   );

@@ -12,6 +12,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <UpcomingEvents />
       <AboutIntro />
       <Philosophies />
       <Domains />
@@ -19,7 +20,6 @@ export default function HomePage() {
         <SectionHeading title="Your first year in tech" text="Pick a stage to see what to learn and what you should be able to do by the end of it." />
         <Roadmap />
       </Section>
-      <UpcomingEvents />
       <CompetitionsShowcase />
       <SuccessStories />
       <Achievements />
