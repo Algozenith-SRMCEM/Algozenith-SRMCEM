@@ -1,3 +1,4 @@
+import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/supabase/auth";
 import type { Metadata } from "next";
 import { countRows, fetchRows } from "@/lib/data";
@@ -8,16 +9,18 @@ export const metadata: Metadata = { title: "Overview" };
 
 export default async function AdminOverview({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const admin = await requireAdmin();
-  if (admin.modules) return <p>{admin.role === "VIEWER" ? "Only assigned event scanning is available to volunteers. Scanning opens in D7." : "Use the sidebar to access your department modules. Event operations open in D6."}</p>;
+  if (admin.modules) return <p>{admin.role === "VIEWER" ? "Open Attendance to scan passes for your assigned sessions." : "Use the sidebar to access your department modules. Open Attendance for assigned sessions."}</p>;
   const { error } = await searchParams;
-  const [students, apps, events, regs, comps, resources, projects] = await Promise.all([
-    countRows("profiles"), countRows("membership_applications"), countRows("events"), countRows("event_registrations"),
+  const db = await createClient();
+  const { data: totals } = await db.rpc("chapter_totals").single<{events:number;registrations:number;present:number}>();
+  const [students, apps, comps, resources, projects] = await Promise.all([
+    countRows("profiles"), countRows("membership_applications"),
     countRows("competitions"), countRows("resources", { status: "published" }), countRows("projects"),
   ]);
   const statuses = ["pending", "under_review", "approved", "rejected"];
   const chart = await Promise.all(statuses.map(async (s) => ({ name: s.replace("_", " "), value: await countRows("membership_applications", { status: s }) })));
   const { rows: activity } = await fetchRows<{ id: string; action: string; module: string; created_at: string }>("audit_logs", { order: { column: "created_at", ascending: false }, limit: 8 });
-  const cards = [["Student accounts", students], ["Membership applications", apps], ["Events", events], ["Event registrations", regs], ["Competitions", comps], ["Published resources", resources], ["Projects", projects]] as const;
+  const cards = [["Student accounts", students], ["Membership applications", apps], ["Published and archived events", totals?.events ?? "—"], ["Active registrations", totals?.registrations ?? "—"], ["Attended registrations", totals?.present ?? "—"], ["Competitions", comps], ["Published resources", resources], ["Projects", projects]] as const;
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-extrabold">Overview</h1>

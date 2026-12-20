@@ -1,50 +1,49 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { z } from "zod";
 import { getUser } from "@/lib/supabase/auth";
+import { createAdminClient, isAdminClientConfigured } from "@/lib/supabase/admin";
 import { eventRegistrationSchema, type ActionResult } from "@/lib/validations";
 import { rateLimit } from "@/lib/rate-limit";
+import { signEvent, signingReady, digest, registrationId, qrImage } from "./credentials";
 
-export async function registerForEvent(input: unknown): Promise<ActionResult> {
+export async function registerForEvent(input: unknown, nonce: string, guest: boolean): Promise<ActionResult & { image?: string; receipt?: string }> {
   const parsed = eventRegistrationSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: parsed.error.flatten().fieldErrors };
-  const user = await getUser();
-  if (!user) return { ok: false, message: "Log in to register for events." };
-  if (!(await rateLimit("event-reg", 20, 3600))) return { ok: false, message: "Too many attempts. Please wait and try again." };
-
-  const v = parsed.data;
-  const supabase = await createClient();
-  const { data: event } = await supabase.from("events").select("id,slug,status,starts_at,ends_at,registration_deadline,capacity").eq("id", v.eventId).eq("status", "published").maybeSingle();
-  if (!event) return { ok: false, message: "This event is not open for registration." };
-
-  const now = Date.now();
-  const closes = event.registration_deadline ? new Date(event.registration_deadline).getTime() : new Date(event.starts_at).getTime();
-  if (now > closes) return { ok: false, message: "Registration for this event has closed." };
-
-  if (event.capacity) {
-    const { data: count } = await supabase.rpc("event_registration_count", { p_event_id: event.id });
-    if (typeof count === "number" && count >= event.capacity) return { ok: false, message: "This event is full." };
-  }
-
-  const { error } = await supabase.from("event_registrations").insert({
-    event_id: event.id, user_id: user.id, full_name: v.fullName, email: v.email, phone: v.phone, branch: v.branch, year: Number(v.year), status: "registered",
+  if (!parsed.success || !z.uuid().safeParse(nonce).success) return { ok: false, message: "Please check your registration details." };
+  if (!signingReady() || !isAdminClientConfigured()) return { ok: false, message: "Registration is temporarily unavailable." };
+  const user = guest ? null : await getUser();
+  if (!guest && !user?.email) return { ok: false, message: "Sign in again before registering." };
+  if (!(await rateLimit("event-reg", 40, 60))) return { ok: false, message: "Please wait a minute and retry." };
+  const { eventId, answers, ...person } = parsed.data;
+  if (user?.email) person.email = user.email;
+  const id = registrationId(eventId, user?.id ?? person.email, nonce);
+  const token = signEvent("entry", id);
+  const receipt = id + "." + signEvent("cancel", id);
+  const { error } = await createAdminClient().rpc("reserve_event", {
+    p_event: eventId, p_user: user?.id ?? null, p_id: id, p_person: person,
+    p_digest: digest(token), p_receipt: digest(receipt), p_answers: answers ?? {},
   });
   if (error) {
-    if (error.code === "23505") return { ok: false, message: "You are already registered for this event." };
-    return { ok: false, message: "We could not complete your registration. Please try again." };
+    const reason: Record<string,string> = {
+      Full: "This event is full.", Closed: "Registration has closed.", Ineligible: "Check your year and registration mode.",
+      "Check answers": "Check the required event questions.",
+    };
+    return { ok: false, message: reason[error.message] ?? "Unable to register. Check your details or an existing registration before retrying." };
   }
-  revalidatePath(`/events/${event.slug}`);
-  revalidatePath("/dashboard/registrations");
-  return { ok: true, message: "You are registered. You can see this registration in your dashboard." };
+  revalidatePath("/dashboard", "layout");
+  return { ok: true, message: "Registration confirmed. Save your pass now.", image: await qrImage(token), receipt: guest ? receipt : undefined };
 }
 
-export async function cancelRegistration(registrationId: string): Promise<ActionResult> {
-  const user = await getUser();
-  if (!user) return { ok: false, message: "Log in first." };
-  const supabase = await createClient();
-  const { error } = await supabase.from("event_registrations").delete().eq("id", registrationId).eq("user_id", user.id);
-  if (error) return { ok: false, message: "Could not cancel the registration." };
-  revalidatePath("/dashboard/registrations");
-  return { ok: true, message: "Registration cancelled." };
+export async function cancelRegistration(registrationId: string, receipt?: string): Promise<ActionResult> {
+  const user = receipt ? null : await getUser();
+  const invalid = { ok: false, message: "Cancellation unavailable. Check your receipt and the deadline." };
+  if (!isAdminClientConfigured() || !z.uuid().safeParse(registrationId).success || (!user && !receipt)) return invalid;
+  if (receipt && (receipt.length !== 101 || !(await rateLimit("guest-cancel", 20, 60)))) return invalid;
+  const { error } = await createAdminClient().rpc("cancel_reservation", {
+    p_id: registrationId, p_user: user?.id ?? null, p_receipt: receipt ? digest(receipt) : null,
+  });
+  if (error) return invalid;
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Registration cancelled. The pass is no longer valid." };
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
-import { moduleMap } from "@/features/admin/modules";
+import { moduleMap, recyclable } from "@/features/admin/modules";
 import { deleteRecord, setStatus } from "@/features/admin/actions";
 import { ConfirmButton } from "@/features/admin/ConfirmButton";
 import { formatDate, pageParam, str } from "@/lib/utils";
@@ -31,7 +31,8 @@ export default async function ModuleListPage({ params, searchParams }: { params:
   if (q && m.searchColumn) query = query.ilike(m.searchColumn, `%${q.replace(/[%,()]/g, " ")}%`);
   if (m.order) query = query.order(m.order.column, { ascending: m.order.ascending });
   const from = (page - 1) * PAGE;
-  const { data, count } = await query.range(from, from + PAGE - 1);
+  const { data, count, error } = await query.range(from, from + PAGE - 1);
+  if (error) return <p role="alert">Unable to load records. Refresh to retry.</p>;
   const rows = (data ?? []) as Record<string, unknown>[];
 
   const show = (v: unknown, col: string) => {
@@ -69,11 +70,11 @@ export default async function ModuleListPage({ params, searchParams }: { params:
                   {m.columns.map((c) => <td key={c} className="max-w-xs truncate px-4 py-3 capitalize-none">{show(r[c], c)}</td>)}
                   <td className="whitespace-nowrap px-4 py-3">
                     <div className="flex flex-wrap items-center gap-3">
-                      {(m.fields.length > 0) && <Link className="font-semibold text-brand" href={`/admin/${key}/${id}`}>{writable ? "Edit" : "View"}</Link>}
-                      {writable && m.statuses && m.statusField && m.statuses.filter((s) => s !== r[m.statusField!]).map((s) => (
+                      {(m.fields.length > 0) && <Link className="font-semibold text-ink underline" href={`/admin/${key}/${id}`}>{writable ? "Edit" : "View"}</Link>}
+                      {writable && key !== "events" && m.statuses && m.statusField && m.statuses.filter((s) => s !== r[m.statusField!]).map((s) => (
                         <form key={s} action={setStatus.bind(null, key, id, s)}><button className="text-slate-700 hover:text-brand">{s === m.publishedStatus ? "Publish" : s === "archived" ? "Archive" : s.replace("_", " ")}</button></form>
                       ))}
-                      {writable && !m.noDelete && <form action={deleteRecord.bind(null, key, id)}><ConfirmButton message="Delete this record? This cannot be undone." className="text-red-600 hover:underline">Delete</ConfirmButton></form>}
+                      {writable && recyclable.has(key) && !m.noDelete && <form action={deleteRecord.bind(null, key, id)}><ConfirmButton message="Move to recycle bin? Super Admins can restore it for 30 days." className="text-red-600 hover:underline">Move to bin</ConfirmButton></form>}
                     </div>
                   </td>
                 </tr>

@@ -11,11 +11,11 @@ with expected(name) as (
     'mentors', 'newsletter_subscribers', 'notifications', 'opportunities', 'profiles',
     'project_members', 'projects', 'rate_limits', 'registration_answers', 'registration_questions',
     'resource_categories', 'resources', 'role_assignments', 'saved_resources', 'site_settings',
-    'success_stories', 'team_members'
+    'success_stories', 'team_members', 'editorial_bin'
   ])
 )
 select
-  (select count(*)=48 from expected e join pg_tables p on p.tablename=e.name
+  (select count(*)=49 from expected e join pg_tables p on p.tablename=e.name
     where p.schemaname='public' and p.rowsecurity) as all_tables_protected,
   (select count(*)=6 from public.departments) as six_departments,
   (select count(*)=1 from public.academic_years where is_current) as one_current_term,

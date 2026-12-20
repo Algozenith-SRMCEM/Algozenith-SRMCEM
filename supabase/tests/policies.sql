@@ -68,8 +68,14 @@ do $$ begin
   begin insert into storage.objects(bucket_id) values ('certificate-templates'); raise exception 'template upload';
   exception when insufficient_privilege then null; end;
 end $$;
+do $$ begin
+  begin insert into event_registrations(event_id,user_id,full_name,email) values('00000000000000000000000000000010',auth.uid(),'Test','x@example.invalid');
+    raise exception 'direct registration'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
 insert into event_registrations(event_id,user_id,full_name,email,institution,roll_number)
 values ('00000000000000000000000000000010',auth.uid(),'Student','fixture1@example.invalid','Other','ABC');
+set local role authenticated;
 select pg_temp.check_that((select count(*)=1 from event_meetings),'registered meeting access');
 reset role;
 insert into event_sessions(id,event_id,title,opens_at,closes_at)
@@ -124,6 +130,7 @@ set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000007';
 select pg_temp.check_that((select count(*)=1 from audit_logs), 'department log scope');
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000004';
 select pg_temp.check_that(is_super(), 'technical lead admin');
+update events set submitted=true where slug='draft';
 do $$ begin
   begin update events set status='published' where slug='draft'; raise exception 'co-lead approved';
   exception when insufficient_privilege then null; end;
@@ -162,4 +169,155 @@ select revoke_organizer(id,false) from role_assignments where user_id='000000000
 reset role;
 delete from auth.users where id='00000000000000000000000000000002';
 select pg_temp.check_that(not exists(select from profiles where id='00000000000000000000000000000002'),'profile cascade');
+
+-- Operations console and privacy boundaries
+insert into mentors(id,full_name,kind,expertise,status)
+  values('00000000000000000000000000000099','Example','Staff',array['Testing'],'published');
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000006';
+do $$ begin
+  begin perform set_maintenance(true,'unauthorized'); raise exception 'coordinator paused site';
+  exception when insufficient_privilege then null; end;
+  begin perform manage_editorial('mentors','00000000000000000000000000000099','remove'); raise exception 'foreign delete';
+  exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000003';
+select set_maintenance(true,'Back soon');
+select manage_editorial('mentors','00000000000000000000000000000099','remove');
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
+select pg_temp.check_that(maintenance_active(),'pause visible');
+select pg_temp.check_that(not exists(select from mentors where full_name='Example'),'removed hidden');
+select pg_temp.check_that(not exists(select from editorial_bin),'bin private');
+do $$ begin
+  begin update saved_resources set resource_id=resource_id where false; raise exception 'write not blocked';
+  exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000004';
+select set_maintenance(false,'');
+select pg_temp.check_that(not maintenance_active(),'recovered');
+select manage_editorial('mentors','00000000000000000000000000000099','restore');
+select pg_temp.check_that(exists(select from mentors where full_name='Example'),'restored');
+select manage_editorial('mentors','00000000000000000000000000000099','remove');
+reset role;
+update editorial_bin set removed_at=now()-interval '31 days';
+update auth.users set email_confirmed_at=now() where email='fixture1@example.invalid';
+insert into auth.identities values('00000000000000000000000000000001','google','{"email":"fixture1@example.invalid","email_verified":true}');
+set local role authenticated;
+select pg_temp.check_that(purge_expired_content()=1 and not exists(select from editorial_bin),'expired purge');
+select pg_temp.check_that(purge_expired_content()=0,'purge retry');
+select advance_year(2026);
+select pg_temp.check_that(is_super() and exists(select from academic_years where is_current and start_year=2027),'term preserves roles');
+do $$ begin
+  begin perform transfer_lead((select id from role_assignments where user_id=auth.uid() and revoked_at is null),
+    '00000000000000000000000000000005'); raise exception 'unverified handover' using errcode='23514';
+  exception when raise_exception then if sqlerrm<>'Select a different verified successor' then raise; end if; end;
+end $$;
+select pg_temp.check_that(is_super(),'failed handover retained access');
+select transfer_lead(id,'00000000000000000000000000000001') from role_assignments where user_id=auth.uid() and revoked_at is null;
+select pg_temp.check_that(not is_super(),'outgoing access removed');
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
+select pg_temp.check_that(is_super(),'incoming access granted');
+
+reset role;
+insert into events(id,title,slug,category,starts_at,capacity,eligible_years,registration_mode) values
+ ('00000000000000000000000000000123','Limited','limited','Workshop',now()+interval '3 days',1,array[2],'guest');
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000003';
+select review_event('00000000000000000000000000000123',1,'submit');
+select review_event('00000000000000000000000000000123',1,'approve');
+select pg_temp.check_that(not has_function_privilege('authenticated','reserve_event(uuid,uuid,uuid,jsonb,text,text,jsonb)','execute'),'reserve service only');
+set local role service_role;
+do $$ declare
+  event uuid:='00000000000000000000000000000123';
+  reg uuid:=gen_random_uuid();
+  details jsonb:='{"fullName":"Example","email":"guest2@example.invalid","institution":"Test","year":"2"}';
+begin
+  begin perform reserve_event(event,null,reg,details||'{"year":"1"}'::jsonb,'test','receipt','{}');
+    raise exception 'year accepted' using errcode='23514';
+  exception when raise_exception then if sqlerrm<>'Ineligible' then raise; end if; end;
+  perform reserve_event(event,null,reg,details,'test','receipt','{}');
+  perform reserve_event(event,null,reg,details,'test','receipt','{}');
+  begin perform reserve_event(event,null,gen_random_uuid(),details,'other','other','{}');
+    raise exception 'overbooked' using errcode='23514';
+  exception when raise_exception then if sqlerrm<>'Full' then raise; end if; end;
+  begin perform cancel_reservation(reg,null,'wrong'); raise exception 'wrong receipt';
+  exception when insufficient_privilege then null; end;
+  perform cancel_reservation(reg,null,'receipt');
+  perform cancel_reservation(reg,null,'receipt');
+  if not exists(select from event_passes where registration_id=reg and revoked_at is not null) then raise exception 'pass not revoked'; end if;
+  perform reserve_event(event,null,gen_random_uuid(),details,'other','other','{}');
+end $$;
+set local role authenticated;
+select review_event('00000000000000000000000000000123',1,'cancel');
+select pg_temp.check_that(event_registration_count('00000000000000000000000000000123')=0,'event cancellation');
+
+-- Check-in needs a live event grant and is idempotent across methods.
+reset role;
+insert into event_passes(registration_id,credential_digest)
+  select id,'guest-proof' from event_registrations where email='guest@example.invalid';
+update event_sessions set qr_digest='session-proof' where title='Session';
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000005';
+select pg_temp.check_that(record_presence('00000000000000000000000000000020','scan','guest-proof')='recorded','scan');
+select pg_temp.check_that(record_presence('00000000000000000000000000000020','scan','guest-proof')='duplicate','scan retry');
+select pg_temp.check_that(record_presence('00000000000000000000000000000020','scan','bad')='invalid','invalid credential');
+do $$ begin
+  begin perform record_presence('00000000000000000000000000000020','manual',null); raise exception 'volunteer edit';
+  exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
+select pg_temp.check_that(record_presence('00000000000000000000000000000020','self','session-proof')='duplicate','self retry');
+select pg_temp.check_that(record_presence('00000000000000000000000000000020','manual',null,id,false)='conflict','require reason')
+  from event_registrations where email='guest@example.invalid';
+select pg_temp.check_that(record_presence('00000000000000000000000000000020','manual',null,id,false,'Review')='corrected','correction')
+  from event_registrations where email='guest@example.invalid';
+reset role;
+update event_sessions set finalized_at=now() where title='Session';
+set local role authenticated;
+do $$ declare t uuid; ids uuid[]; cert uuid; target uuid:='00000000000000000000000000000010';
+begin
+  select array_agg(registration) into ids from certificate_candidates(target,80) where exclusion is null;
+  if cardinality(ids) is distinct from 1 then raise exception 'Expected one eligible student'; end if;
+  t:=save_template(target,'Workshop',target::text||'/file.jpg','{}');
+  if issue_batch(t,80,ids)<>1 then raise exception 'Issue failed'; end if;
+  if issue_batch(t,80,ids)<>0 then raise exception 'Duplicate issuance'; end if;
+  select id into strict cert from certificates where category='Workshop' and revoked_at is null;
+  perform revoke_certificate(cert,'Test correction');
+  if issue_batch(t,80,ids)<>1 then raise exception 'Reissue failed'; end if;
+  if not exists(select from certificates where revision=2 and category='Workshop') then raise exception 'Missing revision'; end if;
+end $$;
+reset role;
+select pg_temp.check_that((select count(*)=1 from email_queue where status='pending'),'one pending delivery');
+set local role service_role;
+do $$ declare item record; begin
+  select * into strict item from claim_delivery();
+  if exists(select from claim_delivery()) then raise exception 'leased twice'; end if;
+  if finish_delivery(item.job,gen_random_uuid(),'sent') then raise exception 'wrong lease'; end if;
+  if not finish_delivery(item.job,item.lease,'sent') then raise exception 'ack failed'; end if;
+  if finish_delivery(item.job,item.lease,'sent') then raise exception 'duplicate ack'; end if;
+end $$;
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000005';
+do $$ begin
+  begin perform * from registration_export('00000000000000000000000000000010'); raise exception 'volunteer exported';
+  exception when insufficient_privilege then null; end;
+end $$;
+select pg_temp.check_that(not exists(select from my_attendance()),'scanner has no student records');
+reset role;
+insert into events(id,title,slug,category,starts_at,status) values
+ ('00000000000000000000000000000234','Claim','claim','Workshop',now()+interval '1 day','published');
+insert into event_registrations(id,event_id,full_name,email) values
+ ('00000000000000000000000000000235','00000000000000000000000000000234','Test','fixture1@example.invalid');
+insert into event_passes(registration_id,credential_digest,receipt_digest)
+ values('00000000000000000000000000000235','guest-entry','guest-secret');
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
+select pg_temp.check_that((select count(*)=1 from my_attendance()),'own sessions only');
+do $$ begin
+  begin perform claim_guest_registration('00000000000000000000000000000235','wrong'); raise exception 'wrong token';
+  exception when insufficient_privilege then null; end;
+end $$;
+select claim_guest_registration('00000000000000000000000000000235','guest-secret');
+select pg_temp.check_that(exists(select from event_registrations where id='00000000000000000000000000000235' and user_id=auth.uid()),'claim matched');
+select pg_temp.check_that((select registrations=3 and present=1 from chapter_totals()),'count active, non-demo registrations');
 rollback;

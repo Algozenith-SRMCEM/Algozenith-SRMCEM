@@ -66,3 +66,38 @@ test("phone layout keeps invitations private and tracks on Resources", async ({ 
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360);
   }
 });
+
+test("student records and settings require login on direct mobile visits", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const section of ["registrations", "passes", "attendance", "certificates", "notifications", "profile", "settings"]) {
+    await page.goto("/dashboard/" + section);
+    await expect(page).toHaveURL(/\/login(\?|$)/);
+    await expect(page.getByRole("navigation", { name: "Student dashboard" })).toHaveCount(0);
+  }
+});
+
+test("offline fallback displays only current device passes and supports clearing", async ({ page, context }) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    localStorage.setItem("chapter.passes.v1", JSON.stringify({
+      current: { title:"Fixture workshop", until:Date.now()+60000, image:"data:image/png;base64,AA==" },
+      expired: { title:"Expired workshop", until:Date.now()-1, image:"data:image/png;base64,AA==" },
+    }));
+  });
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  try {
+    await page.goto("/dashboard/passes", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("Fixture workshop")).toBeVisible();
+    await expect(page.getByText("Expired workshop")).toHaveCount(0);
+    await page.getByRole("button",{name:"Clear saved passes"}).click();
+    await expect(page.getByText("No current passes saved on this device.")).toBeVisible();
+  } finally { await context.setOffline(false); }
+});
+
+test("delivery is disabled by default and unsigned downloads are refused", async ({request}) => {
+  expect((await request.post("/api/delivery",{ data:{action:"claim"} })).status()).toBe(403);
+  expect((await request.post("/api/certificate",{ data:"invalid" })).status()).toBe(404);
+  expect((await request.get("/dashboard/certificates/invalid")).status()).toBe(401);
+});

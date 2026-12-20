@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
-import { moduleMap, type AdminField, type AdminModule } from "./modules";
+import { recyclable, moduleMap, type AdminField, type AdminModule } from "./modules";
 import { slugify } from "@/lib/utils";
 import { z } from "zod";
 
@@ -49,6 +49,14 @@ export async function saveRecord(moduleKey: string, id: string | null, formData:
   const m = getModule(moduleKey);
   await requireAdmin({ write: true, module: moduleKey });
   const payload: Record<string, unknown> = {};
+  if (moduleKey === "events" && id) {
+    const db = await createClient();
+    const { data } = await db.from("events").select("status").eq("id",id).single();
+    if (data?.status === "published") {
+      const { data: chapterLead } = await db.rpc("has_role",{roles:["chapter_lead"]});
+      if (!chapterLead) payload.status = "draft";
+    }
+  }
   const errors: string[] = [];
 
   for (const f of m.fields) {
@@ -62,9 +70,14 @@ export async function saveRecord(moduleKey: string, id: string | null, formData:
       }
       const text = typeof raw === "string" ? raw.trim() : "";
       if (!text) { if (f.required) errors.push(`${f.label} is required.`); else payload[f.name] = null; continue; }
-      if (f.type === "number") { const n = Number(text); if (!Number.isFinite(n)) errors.push(`${f.label} must be a number.`); else payload[f.name] = n; }
-      else if (f.type === "datetime") { const d = new Date(text); if (isNaN(d.getTime())) errors.push(`${f.label} is not a valid date.`); else payload[f.name] = d.toISOString(); }
-      else if (f.type === "url") { if (!z.string().url().safeParse(text).success) errors.push(`${f.label} must be a full link starting with https://`); else payload[f.name] = text; }
+      if (f.name === "eligible_years") {
+        const years = text.split(",").map(Number);
+        if (years.some(y => !Number.isInteger(y) || y < 1 || y > 4)) errors.push("Use years 1 to 4, separated by commas.");
+        else payload[f.name] = [...new Set(years)];
+      }
+      else if (f.type === "number") { const n = Number(text); if (!Number.isFinite(n)) errors.push(`${f.label} must be a number.`); else payload[f.name] = n; }
+      else if (f.type === "datetime") { const d = new Date(text + "+05:30"); if (isNaN(d.getTime())) errors.push(`${f.label} is not a valid date.`); else payload[f.name] = d.toISOString(); }
+      else if (f.type === "url") { if (!z.url({ protocol: /^https$/ }).safeParse(text).success || (f.name === "drive_url" && new URL(text).hostname !== "drive.google.com")) errors.push(`${f.label} must be a full link starting with https://`); else payload[f.name] = text; }
       else if (f.type === "tags") payload[f.name] = text.split("\n").map((s) => s.trim()).filter(Boolean);
       else if (f.type === "select") { if (f.options && !f.options.includes(text)) errors.push(`${f.label} has an invalid value.`); else payload[f.name] = text; }
       else payload[f.name] = text;
@@ -88,7 +101,7 @@ export async function saveRecord(moduleKey: string, id: string | null, formData:
 export async function setStatus(moduleKey: string, id: string, status: string) {
   const m = getModule(moduleKey);
   await requireAdmin({ write: true, module: moduleKey });
-  if (!m.statusField || !m.statuses?.includes(status)) throw new Error("Invalid status");
+  if (moduleKey === "events" || !m.statusField || !m.statuses?.includes(status)) throw new Error("Invalid status");
   const patch: Record<string, unknown> = { [m.statusField]: status };
   if (m.publishedAtField && status === m.publishedStatus) patch[m.publishedAtField] = new Date().toISOString();
   const supabase = await createClient();
@@ -101,13 +114,13 @@ export async function setStatus(moduleKey: string, id: string, status: string) {
 
 export async function deleteRecord(moduleKey: string, id: string) {
   const m = getModule(moduleKey);
-  if (m.noDelete) throw new Error("Not allowed");
+  if (m.noDelete || !recyclable.has(moduleKey)) throw new Error("Not allowed");
   const { role } = await requireAdmin({ write: true, module: moduleKey });
   if (role === "VIEWER") throw new Error("Not allowed");
   const supabase = await createClient();
-  const { error } = await supabase.from(m.table).delete().eq("id", id);
-  if (error) redirect(`/admin/${moduleKey}?error=${encodeURIComponent("Could not delete this record.")}`);
-  await audit("delete", moduleKey, id);
+  const { error } = await supabase.rpc("manage_editorial", { source: m.table, target: id, operation: "remove" });
+  if (error) redirect(`/admin/${moduleKey}?error=${encodeURIComponent("Could not move this record. Move album photos first.")}`);
+
   revalidatePath(`/admin/${moduleKey}`);
   revalidatePath("/", "layout");
 }
@@ -115,7 +128,13 @@ export async function deleteRecord(moduleKey: string, id: string) {
 export async function saveSettings(formData: FormData) {
   await requireAdmin({ write: true, module: "settings" });
   const keys = ["contact_email", "contact_phone", "address", "github_url", "linkedin_url", "instagram_url", "whatsapp_url", "footer_note"];
-  const rows = keys.map((key) => ({ key, value: String(formData.get(key) ?? "").trim() })).filter((r) => r.value || r.key === "whatsapp_url");
+  const rows = keys.map((key) => ({ key, value: String(formData.get(key) ?? "").trim() }));
+  for (const {key,value} of rows) {
+    if (!value) continue;
+    if (key === "contact_email" && !z.email().safeParse(value).success) redirect("/admin/settings?error=Invalid+email");
+    if (key.endsWith("_url") && key !== "whatsapp_url" && !z.url({ protocol:/^https$/ }).safeParse(value).success)
+      redirect("/admin/settings?error=Use+valid+HTTPS+links");
+  }
   const invites = rows.find((r) => r.key === "whatsapp_url")?.value;
   if (invites && !communityLinks(invites).length) redirect("/admin/settings?error=Invalid+WhatsApp+invites");
   const supabase = await createClient();

@@ -35,7 +35,7 @@ Both leads must sign out and sign back in through [admin login](http://localhost
 
 - Student → /admin denied. Technical coordinator → resources allowed, settings and application exports denied. Photography → gallery only. Volunteer → no content tools. Assigned scanning comes in D7.
 - Cancel a pending invitation before sign-in and verify it grants nothing. Revoke an active coordinator, reload the page and confirm access disappears. Check the audit history.
-- Use a disposable student only. At /dashboard/profile type DELETE and confirm with the same Google identity within five minutes. Check that the Auth user and private profile disappear. External exports and unlinked guest records are outside this operation. Previously downloaded copies cannot be recalled.
+- Use a disposable student only. At /dashboard/settings type DELETE and confirm with the same Google identity within five minutes. Check that the Auth user and private profile disappear. External exports and unlinked guest records are outside this operation. Previously downloaded copies cannot be recalled.
 - On failure stop testing, disable provider access if necessary, and review the Auth logs without sharing tokens. Revert application code by PR. Retain the deletion guard and role history during recovery. Do not rerun D1 or reset the shared project.
 
 CI uses a simulated Auth schema and a browser without real keys. Actual Google consent, hosted identity claims, Storage and account deletion require manual verification.

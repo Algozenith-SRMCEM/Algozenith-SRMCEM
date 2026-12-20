@@ -43,12 +43,17 @@ export const newsletterSchema = z.object({
 export type NewsletterInput = z.infer<typeof newsletterSchema>;
 
 export const eventRegistrationSchema = z.object({
+  institution: z.string().trim().min(2).max(150),
+  roll: z.string().trim().max(60),
+  answers: z.record(z.uuid(), z.string().trim().max(500)).optional(),
   eventId: z.string().uuid(),
   fullName: z.string().trim().min(2, "Enter your full name").max(100),
   email: z.string().trim().toLowerCase().email("Enter a valid email"),
   phone,
   branch: z.string().trim().min(2, "Select your branch"),
   year: z.enum(["1", "2", "3", "4"], { error: "Select your year" }),
+}).refine(v => v.institution.toLowerCase() !== "srmcem" || Boolean(v.roll), {
+  path: ["roll"], message: "Enter your SRMCEM roll number",
 });
 export type EventRegistrationInput = z.infer<typeof eventRegistrationSchema>;
 
