@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("home renders hero and nav", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Your Tech Journey Starts Here." })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Explore Learning" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Explore Events" })).toBeVisible();
 });
 
 test("roadmap stages are interactive", async ({ page }) => {

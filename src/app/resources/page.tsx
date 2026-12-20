@@ -1,3 +1,4 @@
+import { LearningTracks } from "@/components/sections/LearningTracks";
 import type { Metadata } from "next";
 import { FileText, Link2, Video, FileType } from "lucide-react";
 import { PageHeader, Section, EmptyState } from "@/components/ui/Section";
@@ -37,6 +38,7 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader title="Resources library" text="Only resources approved for public distribution are listed." />
+      <LearningTracks />
       <Section tone="light">
         <FilterBar basePath="/resources" q={q} active={category} categories={cats.map((c) => ({ value: c.id, label: c.name }))} extra={{ type, sort }} />
         <div className="mb-6 flex flex-wrap gap-4 text-sm">

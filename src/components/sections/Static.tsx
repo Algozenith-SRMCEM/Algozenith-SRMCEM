@@ -16,7 +16,7 @@ export function AboutIntro() {
       <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-start">
         <div>
           <h2 className="text-[var(--text-heading)] font-extrabold leading-[1.1] tracking-[-0.02em] text-ink">
-            A technical growth platform for SRMCEM students
+            What we do at SRMCEM
           </h2>
           <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-mute">
             AlgoZenith is a technology learning platform focused on DSA and development. The SRMCEM Chapter brings that learning philosophy to campus through structured learning, hands-on events, mentorship and competitions.
@@ -92,13 +92,14 @@ export function JoinCta() {
     <Section tone="dark">
       <div className="mx-auto max-w-3xl text-center">
         <h2 className="text-[var(--text-heading)] font-extrabold leading-[1.08] tracking-[-0.02em] sm:text-5xl">
-          Your Technical Journey Starts Here.
+          Help run the chapter
         </h2>
         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-300">
-          Apply for membership to join workshops, contests, mentorship and projects with the chapter.
+          Plan events, mentor students, design posters or photograph workshops with the organizing team.
         </p>
-        <div className="mt-8 flex justify-center">
-          <ButtonLink href="/join" className="px-7 py-3 text-base">Become a Member</ButtonLink>
+        <div className="mt-8 flex flex-wrap gap-4 justify-center">
+          <ButtonLink href="/team" variant="secondary">Meet the team</ButtonLink>
+          <ButtonLink href="/join" className="px-7 py-3 text-base">Join Organizing Team</ButtonLink>
         </div>
       </div>
     </Section>
