@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Saved passes · AlgoZenith SRMCEM</title>
+<style>
+body{max-width:32rem;margin:3rem auto;padding:0 1rem;font:1rem/1.5 system-ui;background:#f5f2ea;color:#0f1f1a}
+article{background:white;border:1px solid;padding:1rem;box-shadow:4px 4px;margin:1.5rem 0;overflow-wrap:anywhere}
+img{display:block;width:min(100%,280px)}a,button{display:inline-block;background:#c9f558;border:1px solid;padding:.7rem;color:inherit;font:inherit}
+</style></head><body>
+<strong>AlgoZenith · SRMCEM</strong><h1>Saved passes</h1>
+<p>Offline copy only. Organizers check validity online at entry.</p>
+<main id="passes"></main><a href="/dashboard/passes">Reconnect</a>
+<button id="clear">Clear saved passes</button>
+<script>
+const main = document.getElementById("passes");
+const key = "chapter.passes.v1";
+function render() {
+  main.replaceChildren();
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    for (const item of Object.values(saved)) {
+      if (!(item.until > Date.now()) || !/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(item.image)) continue;
+      const card = document.createElement("article");
+      const title = document.createElement("strong");
+      const image = document.createElement("img");
+      title.textContent = item.title;
+      image.src = item.image;
+      image.alt = "Private event pass";
+      card.append(title,image);
+      main.append(card);
+    }
+  } catch { main.textContent = "Device storage unavailable."; }
+  if (!main.childNodes.length) main.textContent = "No current passes saved on this device.";
+}
+document.getElementById("clear").onclick = () => { localStorage.removeItem(key); render(); };
+window.addEventListener("storage", render);
+window.addEventListener("pageshow", render);
+render();
+</script></body></html>

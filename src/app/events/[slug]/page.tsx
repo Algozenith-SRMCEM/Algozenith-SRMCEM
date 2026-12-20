@@ -1,3 +1,4 @@
+import { GuestCancellation } from "@/features/events/GuestCancellation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -26,6 +27,9 @@ export default async function EventPage({ params }: { params: Promise<Params> })
   const e = await fetchOne<EventRow>("events", "slug", slug, { status: "published" });
   if (!e) notFound();
 
+  const stamp = (date: string) => new Date(date).toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  const calendar = new URLSearchParams({ action:"TEMPLATE",text:e.title,location:e.venue ?? "",
+    dates:stamp(e.starts_at)+"/"+stamp(e.ends_at ?? new Date(Date.parse(e.starts_at)+3*3600000).toISOString()) });
   const status = eventStatus(e.starts_at, e.ends_at);
   const deadlinePassed = e.registration_deadline ? new Date(e.registration_deadline) < new Date() : status !== "Upcoming";
   const user = isSupabaseConfigured() ? await getUser() : null;
@@ -33,16 +37,20 @@ export default async function EventPage({ params }: { params: Promise<Params> })
   if (user) {
     const supabase = await createClient();
     const [{ data: reg }, { data: prof }, { data: n }] = await Promise.all([
-      supabase.from("event_registrations").select("id").eq("event_id", e.id).eq("user_id", user.id).maybeSingle(),
-      supabase.from("profiles").select("full_name,college_email,phone,branch,year").eq("id", user.id).maybeSingle(),
+      supabase.from("event_registrations").select("id").eq("event_id", e.id).eq("user_id", user.id).neq("status","cancelled").maybeSingle(),
+      supabase.from("profiles").select("full_name,college_email,institution,roll_number,phone,branch,year").eq("id", user.id).maybeSingle(),
       e.capacity ? supabase.rpc("event_registration_count", { p_event_id: e.id }) : Promise.resolve({ data: 0 }),
     ]);
     registered = Boolean(reg);
     full = Boolean(e.capacity && typeof n === "number" && n >= e.capacity);
-    defaults = { fullName: prof?.full_name ?? "", email: prof?.college_email ?? user.email ?? "", phone: prof?.phone ?? "", branch: prof?.branch ?? "", year: prof?.year ? String(prof.year) : "" };
+    defaults = { institution: prof?.institution ?? "", roll: prof?.roll_number ?? "", fullName: prof?.full_name ?? "", email: user.email ?? "", phone: prof?.phone ?? "", branch: prof?.branch ?? "", year: prof?.year ? String(prof.year) : "" };
   }
+  const meeting = registered && !e.cancelled_at
+    ? (await (await createClient()).from("event_meetings").select("meeting_url").eq("event_id",e.id).maybeSingle()).data : null;
+  const { rows: questions } = await fetchRows<{ id: string; prompt: string; required: boolean; options: string[] | null }>(
+    "registration_questions", { eq: { event_id: e.id }, order: { column: "position" } });
   const { rows: docs } = await fetchRows<{ id: string; title: string; url: string }>("event_documents", { eq: { event_id: e.id } });
-  const { rows: photos } = await fetchRows<{ id: string; url: string; caption: string | null }>("gallery_media", { eq: { event_id: e.id }, limit: 6 });
+  const { rows: photos } = await fetchRows<{ id: string; url: string; caption: string | null }>("gallery_media", { select: "id,url,caption,gallery_albums!inner(status)", eq: { event_id: e.id, "gallery_albums.status": "published" }, limit: 6 });
 
   return (
     <>
@@ -58,6 +66,10 @@ export default async function EventPage({ params }: { params: Promise<Params> })
               {e.speaker_name && <Info icon={User} label="Speaker">{e.speaker_name}</Info>}
               {e.eligibility && <Info icon={ListChecks} label="Eligibility">{e.eligibility}</Info>}
             </dl>
+            {!e.cancelled_at && <div className="mt-5 flex flex-wrap gap-5">
+              <a className="underline" href={"https://calendar.google.com/calendar/render?"+calendar} target="_blank" rel="noreferrer">Add to Google Calendar</a>
+              {e.venue && !/online|virtual|https?:/i.test(e.venue) && <a className="underline" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.venue)} target="_blank" rel="noreferrer">Find venue</a>}
+            </div>}
             {e.description && <div className="mt-8 whitespace-pre-line leading-relaxed text-slate-700">{e.description}</div>}
             {e.speaker_bio && <><h2 className="mt-10 text-xl font-extrabold">About the speaker</h2><p className="mt-2 text-slate-700">{e.speaker_bio}</p></>}
             {docs.length > 0 && <><h2 className="mt-10 text-xl font-extrabold">Related documents</h2><ul className="mt-3 space-y-2">{docs.map((d) => <li key={d.id}><a className="text-brand underline" href={d.url} target="_blank" rel="noopener noreferrer">{d.title}</a></li>)}</ul></>}
@@ -69,12 +81,21 @@ export default async function EventPage({ params }: { params: Promise<Params> })
               <h2 className="font-heading text-xl font-extrabold">Registration</h2>
               <p className="mt-1 text-sm text-slate-600">{e.registration_deadline ? `Closes ${formatDate(e.registration_deadline, true)}` : "Open until the event starts"}</p>
               <div className="mt-5">
-                {status === "Completed" ? <p className="text-sm text-slate-700">This event has ended.</p>
+                {e.eligible_years && <p>Eligible years · {e.eligible_years.join(", ")}</p>}
+                <p className="mb-4 text-sm">Cancel before {formatDate(e.cancellation_deadline ?? e.starts_at, true)} IST</p>
+                {e.cancelled_at ? <p role="status">Event cancelled. All passes have been revoked.</p>
+                : status === "Completed" ? <p className="text-sm text-slate-700">This event has ended.</p>
                 : registered ? <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">You are registered for this event. <Link className="underline" href="/dashboard/registrations">View in dashboard</Link></p>
                 : deadlinePassed ? <p className="text-sm text-slate-700">Registration has closed.</p>
                 : full ? <p className="text-sm text-slate-700">This event is full.</p>
-                : !user ? <ButtonLink href={`/login?next=/events/${slug}`} className="w-full">Log in to register</ButtonLink>
-                : <RegisterForm eventId={e.id} defaults={defaults} />}
+                : !user && e.registration_mode === "account" ? <ButtonLink href={`/login?next=/events/${slug}`} className="w-full">Log in to register</ButtonLink>
+                : <>
+                  {!user && e.registration_mode === "both" && <p className="mb-4"><Link className="underline" href={`/login?next=/events/${slug}`}>Sign in</Link> or register as a guest below.</p>}
+                  {e.registration_mode === "guest" && <p>Guest registration only. Save the receipt after registering.</p>}
+                  <RegisterForm guest={!user || e.registration_mode === "guest"} questions={questions} eventId={e.id} defaults={defaults} />
+                </>}
+                {meeting?.meeting_url?.startsWith("https://") && <ButtonLink href={meeting.meeting_url} className="mt-3">Join online meeting</ButtonLink>}
+                <GuestCancellation />
               </div>
             </div>
           </aside>

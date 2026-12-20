@@ -30,5 +30,15 @@ export async function updateSession(request: NextRequest) {
     url.searchParams.set("next", path);
     return NextResponse.redirect(url);
   }
+  const recovery = path === "/admin" || path.startsWith("/admin/") || path === "/auth/callback"
+    || path === "/login" || path === "/dashboard/profile" || path === "/maintenance";
+  if (!recovery) {
+    const { data: paused } = await supabase.rpc("maintenance_active");
+    if (paused) {
+      if (request.method !== "GET" && request.method !== "HEAD")
+        return new NextResponse("Maintenance in progress", { status: 503, headers: { "Retry-After": "300" } });
+      return NextResponse.redirect(new URL("/maintenance", request.url));
+    }
+  }
   return response;
 }

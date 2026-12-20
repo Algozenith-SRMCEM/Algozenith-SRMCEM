@@ -22,9 +22,9 @@ const statusStyle: Record<string, string> = {
 };
 
 export function EventCard({ e }: { e: EventRow }) {
-  const status = eventStatus(e.starts_at, e.ends_at);
+  const status = e.cancelled_at ? "Cancelled" : eventStatus(e.starts_at, e.ends_at);
   const open = e.registration_deadline ? new Date(e.registration_deadline) > new Date() : status === "Upcoming";
-  const canRegister = open && status !== "Completed";
+  const canRegister = !e.cancelled_at && open && status !== "Completed";
   return (
     <article className="flex flex-col overflow-hidden rounded-none border border-ink bg-white shadow-brutal-lg">
       <Banner src={e.banner_url} alt={`${e.title} banner`} />

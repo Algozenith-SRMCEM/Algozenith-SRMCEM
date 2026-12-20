@@ -14,6 +14,8 @@ export interface AdminModule {
   searchColumn?: string;
 }
 
+export const recyclable = new Set(["resources", "announcements", "mentors", "achievements", "stories", "gallery", "gallery-media", "team", "opportunities"]);
+
 const CONTENT = ["draft", "published", "archived"];
 
 export const modules: AdminModule[] = [
@@ -32,6 +34,9 @@ export const modules: AdminModule[] = [
       { name: "eligibility", label: "Eligibility", type: "text" },
       { name: "registration_deadline", label: "Registration deadline", type: "datetime" },
       { name: "capacity", label: "Capacity (blank = unlimited)", type: "number" },
+      { name: "registration_mode", label: "Registration mode", type: "select", required: true, options: ["both","guest","account"] },
+      { name: "eligible_years", label: "Eligible years (comma-separated, blank for all)", type: "text" },
+      { name: "cancellation_deadline", label: "Cancellation deadline (IST)", type: "datetime" },
       { name: "recap", label: "Recap", type: "textarea" },
     ] },
   { key: "competitions", label: "Competitions", table: "competitions", titleField: "title", group: "Content", slugFrom: "title", statusField: "status", statuses: CONTENT, publishedStatus: "published", searchColumn: "title",
@@ -78,6 +83,7 @@ export const modules: AdminModule[] = [
       { name: "designation", label: "Designation", type: "text", required: true },
       { name: "section", label: "Section", type: "select", required: true, options: ["Public Relations", "Content, Design and Social Media", "Photography", "Chapter Leadership", "Technical Team", "Event Management", "PR and Marketing", "Creative Design", "Video and Photography", "Content and Social Media", "Faculty Coordinator"] },
       { name: "branch", label: "Branch", type: "text" },
+      { name: "term", label: "Roster start year for annual handover", type: "number" },
       { name: "academic_year", label: "Academic year", type: "text" },
       { name: "bio", label: "Short introduction", type: "textarea" },
       { name: "photo_url", label: "Photo", type: "image" },
@@ -98,6 +104,7 @@ export const modules: AdminModule[] = [
     ] },
   { key: "gallery", label: "Gallery albums", table: "gallery_albums", titleField: "title", group: "Content", slugFrom: "title", statusField: "status", statuses: CONTENT, publishedStatus: "published", columns: ["title", "category", "status"],
     fields: [
+      { name: "drive_url", label: "Public Google Drive album", type: "url", hint: "Check visitor permissions and portrait consent before publishing." },
       { name: "title", label: "Album title", type: "text", required: true },
       { name: "category", label: "Category", type: "select", required: true, options: ["Workshops", "Bootcamps", "Hackathons", "Competitions", "Orientation", "Team Activities", "Guest Sessions"] },
       { name: "event_id", label: "Related event", type: "relation", relation: { table: "events", label: "title" } },
@@ -156,7 +163,7 @@ export const modules: AdminModule[] = [
       { name: "featured", label: "Featured", type: "bool" },
     ] },
   { key: "subscribers", label: "Newsletter subscribers", table: "newsletter_subscribers", titleField: "email", group: "Operations", noCreate: true, columns: ["email", "created_at", "unsubscribed_at"], order: { column: "created_at", ascending: false }, fields: [] },
-  { key: "audit", label: "Audit log", table: "audit_logs", titleField: "action", group: "Operations", noCreate: true, noDelete: true, columns: ["action", "module", "record_id", "created_at"], order: { column: "created_at", ascending: false }, fields: [] },
+  { key: "audit", label: "Audit log", table: "audit_logs", titleField: "action", group: "Operations", noCreate: true, noDelete: true, searchColumn: "module", columns: ["action", "module", "department", "actor_id", "record_id", "created_at"], order: { column: "created_at", ascending: false }, fields: [] },
 ];
 
 export const moduleMap = Object.fromEntries(modules.map((m) => [m.key, m])) as Record<string, AdminModule>;

@@ -88,7 +88,7 @@ export async function FeaturedProjects() {
 interface Media { id: string; url: string; caption: string | null }
 
 export async function GalleryPreview() {
-  const { rows } = await fetchRows<Media>("gallery_media", { order: { column: "created_at", ascending: false }, limit: 6 });
+  const { rows } = await fetchRows<Media>("gallery_media", { select: "id,url,caption,gallery_albums!inner(status)", eq: { "gallery_albums.status": "published" }, order: { column: "created_at", ascending: false }, limit: 6 });
   if (!rows.length) return null;
   return (
     <Section tone="white">

@@ -1,4 +1,6 @@
 export interface EventRow {
+  registration_mode: "guest" | "account" | "both"; eligible_years: number[] | null;
+  cancelled_at: string | null; cancellation_deadline: string | null;
   id: string; slug: string; title: string; description: string | null; category: string;
   banner_url: string | null; starts_at: string; ends_at: string | null; venue: string | null;
   speaker_name: string | null; speaker_bio: string | null;
