@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/utils";
 export const metadata = { title: "Student dashboard" };
 
 export default async function DashboardPage() {
-  const { db, user, rows } = await studentRecords();
+  const { db, user, rows, now } = await studentRecords();
   const [profile, projects, saved] = await Promise.all([
     db.from("profiles").select("full_name,branch,year,institution,course,graduation_year").eq("id", user.id).maybeSingle(),
     db.from("projects").select("id,title,status").eq("submitted_by", user.id),
@@ -17,7 +17,7 @@ export default async function DashboardPage() {
   ]);
   if (profile.error) throw new Error("Profile unavailable");
   const student = profile.data;
-  const upcoming = currentRegistrations(rows, Date.now());
+  const upcoming = currentRegistrations(rows, now);
   const next = upcoming[0]?.events;
   return (
     <>

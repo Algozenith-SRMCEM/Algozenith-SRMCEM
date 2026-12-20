@@ -8,8 +8,8 @@ import { formatDate } from "@/lib/utils";
 export const metadata = { title: "My passes" };
 
 export default async function Passes() {
-  const { rows, user } = await studentRecords();
-  const active = currentRegistrations(rows, Date.now());
+  const { rows, user, now } = await studentRecords();
+  const active = currentRegistrations(rows, now);
   // Passes are server-only. Recheck ownership at the join and never select credential_digest.
   const passes = active.length && isAdminClientConfigured() ? checked(await createAdminClient()
     .from("event_passes").select("registration_id,revoked_at,event_registrations!inner(user_id)")

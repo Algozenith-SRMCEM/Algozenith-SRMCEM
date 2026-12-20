@@ -13,11 +13,10 @@ type Team = { team_id: string; competition_teams: {
 } | null };
 
 export default async function RegistrationsPage() {
-  const { db, user, rows } = await studentRecords();
+  const { db, user, rows, now } = await studentRecords();
   const teams = checked(await db.from("competition_team_members")
     .select("team_id,competition_teams(name,status,competitions(title,slug))")
     .eq("user_id", user.id).returns<Team[]>());
-  const now = Date.now();
   const current = currentRegistrations(rows, now);
   function registration({ id, events, status }: Registration) {
     return (
