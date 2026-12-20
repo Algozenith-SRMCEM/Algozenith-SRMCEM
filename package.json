@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/next-run.mjs dev",
+    "build": "node scripts/next-run.mjs build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -42,5 +42,8 @@
   },
   "engines": {
     "node": ">=22.13.0"
+  },
+  "optionalDependencies": {
+    "@next/swc-wasm-nodejs": "^16.5.3"
   }
 }

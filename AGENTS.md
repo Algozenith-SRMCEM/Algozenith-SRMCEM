@@ -15,3 +15,11 @@ Read [master context](docs/master_context.md), the current milestone and its man
 Preserve the public theme, team lanyard interactions and learning tabs moved to Resources. Use typed App Router components, server-side validation and scoped database policies. Prefer the existing UI components. Keep secrets server-side and real student data out of fixtures, logs and previews. Document schema changes and recovery together. Test success, rejection and retry paths.
 
 Update the milestone record and affected specifications in each PR. Report the branch, commits, PR, preview, exact checks and results, untested cases, environment variable names only, migrations, manual steps, test instructions and outstanding risks. Never mark work complete solely because source exists.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
