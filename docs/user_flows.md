@@ -6,7 +6,7 @@ Browse events → select event → review eligibility and deadline → enter det
 
 ## Organizer
 
-Create draft → configure sessions, questions, seats and registration mode → assign organizers → submit to Chapter Lead → revise or publish → close registration → finalize attendance → issue certificates → archive. Require a fresh approval for material changes to published eligibility or schedule. Keep cancelled event pages readable and invalidate passes.
+Create draft → configure sessions, questions, seats and registration mode → assign organizers → submit to either Chapter Lead or Technical Lead → revise or publish → close registration → finalize attendance → issue certificates → archive. Require a fresh approval for material changes to published eligibility or schedule. Keep cancelled event pages readable and invalidate passes.
 
 ## Community
 

@@ -5,7 +5,7 @@ Names are planning interfaces. Match existing implementations where possible. Va
 | Operation | Input | Result and rejection |
 |---|---|---|
 | saveProfile | Academic fields and optional links | Own record or field errors including missing SRMCEM roll |
-| publishEvent | Event ID and reviewed revision | Chapter Lead only. Reject stale revision |
+| publishEvent | Event ID and reviewed revision | Chapter Lead or Technical Lead. Reject stale revision |
 | register | Event, participant, answers, request key | Receipt and pass. Reject closed, ineligible, duplicate or full |
 | cancelRegistration | Registration and ownership proof | Release once before cutoff and revoke pass |
 | checkIn | Session, credential, request key | Recorded or already present. Reject wrong event, expired session or cancelled pass |

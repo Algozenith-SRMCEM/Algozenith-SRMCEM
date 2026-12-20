@@ -6,7 +6,7 @@ The chapter runs about one event monthly. Plan for typical groups of 80 offline 
 
 ## Decisions that supersede early proposals
 
-Private student profiles. Google login only with optional guest registration per event. Fixed session QR codes without location tracking. Chapter Lead alone approves events. Manual annual handover and expiring event grants. One shared Supabase project. Gmail delivery may span multiple days. Public certificate verification waits for V2.
+Private student profiles. Google login only with optional guest registration per event. Fixed session QR codes without location tracking. Either Chapter Lead or Technical Lead can approve events. Manual annual handover and expiring event grants. One shared Supabase project. Gmail delivery may span multiple days. Public certificate verification waits for V2.
 
 The co-lead authorized a single combined PR for the current D4–D12 development batch. Keep separate focused commits. Require green CI and manual merge. Provide safe previews where feasible. Launch only after D12. Use internal Supabase analytics and include Super Admin maintenance mode. Website and database checks run on GitHub. No cloud configuration or production deployment is implied.
 

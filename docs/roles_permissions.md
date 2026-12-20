@@ -4,8 +4,8 @@ A public team designation grants no access. Match a pending invitation to a veri
 
 | Role | Allowed scope |
 |---|---|
-| Chapter Lead | Super Admin and sole event publication approver |
-| Technical Lead / Co-Lead | Super Admin for administration, without event approval |
+| Chapter Lead | Super Admin. Approve or return events, cancel and archive |
+| Technical Lead / Co-Lead | Super Admin. Approve or return events independently |
 | Department lead | Department content, assigned operations, departmental logs |
 | Coordinator | Direct department publishing and assigned event actions |
 | Volunteer | Scan attendance for assigned active sessions only |

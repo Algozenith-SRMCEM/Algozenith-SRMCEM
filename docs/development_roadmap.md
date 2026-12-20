@@ -10,7 +10,7 @@ Planning complete. [D0](d0_audit.md) merged via [PR #3](https://github.com/Algoz
 | D3 | d3-public-website | Real branding, lanyards, revised hero and Resources reviewed on phones |
 | D4 | d4-student-dashboard | Private navigation, passes and empty states ready for live data |
 | D5 | d5-admin-dashboard | Roles, maintenance, logs, handover and recycle bin tested |
-| D6 | d6-event-management | Approval through cancellation works for guests and accounts |
+| D6 | d6-event-management | Either lead can publish a submitted draft. See [0011 acceptance](manual_setup.md#event-review-update) |
 | D7 | d7-attendance | Three methods and XLSX reconcile against a manual register |
 | D8 | d8-certificates | Both template formats, eligibility, issuance and queue tested with delivery disabled |
 | D9 | d9-integrations | Sheets, Forms, Gmail, community and calendar rehearsed |
