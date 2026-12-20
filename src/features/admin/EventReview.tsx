@@ -1,11 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
-import { addQuestion, review } from "./review";
+import { addQuestion, review, saveMeeting } from "./review";
 import { ConfirmButton } from "./ConfirmButton";
 
 export async function EventReview({ id, revision, status, submitted, cancelled }: {
   id: string; revision: number; status: string; submitted: boolean; cancelled: boolean;
 }) {
   const db = await createClient();
+  const { data: meeting } = await db.from("event_meetings").select("meeting_url").eq("event_id",id).maybeSingle();
   const { data: lead } = await db.from("role_assignments").select("role").eq("role", "chapter_lead")
     .eq("user_id", (await db.auth.getUser()).data.user!.id).is("revoked_at", null).maybeSingle();
   const { data: questions } = await db.from("registration_questions").select("id,prompt,required").eq("event_id", id);
@@ -15,6 +16,10 @@ export async function EventReview({ id, revision, status, submitted, cancelled }
     <section className="max-w-3xl space-y-4 border border-ink bg-white p-5">
       <h2 className="text-xl font-bold">Revision {revision} · {cancelled ? "Cancelled" : submitted ? "Awaiting Chapter Lead" : status}</h2>
       <p>Save changes before submitting. Schedule or eligibility changes require fresh approval.</p>
+      {!cancelled && <form action={saveMeeting.bind(null,id)} className="space-y-2">
+        <label>Private online meeting for registered accounts<input type="url" className="input" name="meeting" defaultValue={meeting?.meeting_url ?? ""} placeholder="Leave blank to remove" /></label>
+        <button className="underline">Save meeting link</button>
+      </form>}
       {questions?.map(q => <p key={q.id}>{q.prompt}{q.required && " *"}</p>)}
       {status === "draft" && !submitted && <details>
         <summary>Add a registration question</summary>

@@ -45,6 +45,8 @@ export default async function EventPage({ params }: { params: Promise<Params> })
     full = Boolean(e.capacity && typeof n === "number" && n >= e.capacity);
     defaults = { institution: prof?.institution ?? "", roll: prof?.roll_number ?? "", fullName: prof?.full_name ?? "", email: user.email ?? "", phone: prof?.phone ?? "", branch: prof?.branch ?? "", year: prof?.year ? String(prof.year) : "" };
   }
+  const meeting = registered && !e.cancelled_at
+    ? (await (await createClient()).from("event_meetings").select("meeting_url").eq("event_id",e.id).maybeSingle()).data : null;
   const { rows: questions } = await fetchRows<{ id: string; prompt: string; required: boolean; options: string[] | null }>(
     "registration_questions", { eq: { event_id: e.id }, order: { column: "position" } });
   const { rows: docs } = await fetchRows<{ id: string; title: string; url: string }>("event_documents", { eq: { event_id: e.id } });
@@ -92,6 +94,7 @@ export default async function EventPage({ params }: { params: Promise<Params> })
                   {e.registration_mode === "guest" && <p>Guest registration only. Save the receipt after registering.</p>}
                   <RegisterForm guest={!user || e.registration_mode === "guest"} questions={questions} eventId={e.id} defaults={defaults} />
                 </>}
+                {meeting?.meeting_url?.startsWith("https://") && <ButtonLink href={meeting.meeting_url} className="mt-3">Join online meeting</ButtonLink>}
                 <GuestCancellation />
               </div>
             </div>

@@ -4,7 +4,11 @@ export function matchRows(rows: string[][], people: Participant[], email: number
   const normalized = rows.map(row => row[email]?.trim().toLowerCase());
   const byEmail = new Map(people.map(p => [p.email.trim().toLowerCase(), p]));
   const seen = new Set<string>();
-  const duplicates = new Set(normalized.filter(key => seen.has(key) || !seen.add(key)));
+  const duplicates = new Set<string>();
+  for (const key of normalized) {
+    if (seen.has(key)) duplicates.add(key);
+    seen.add(key);
+  }
   return rows.map((row, index) => {
     const key = normalized[index];
     const person = byEmail.get(key);

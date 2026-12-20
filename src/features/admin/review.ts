@@ -26,3 +26,14 @@ export async function addQuestion(id: string, form: FormData) {
   if (error) redirect(`/admin/events/${id}?error=Questions+locked`);
   revalidatePath("/admin/events", "layout");
 }
+
+export async function saveMeeting(id: string, form: FormData) {
+  await requireAdmin({ superOnly:true });
+  const db = await createClient();
+  const url = String(form.get("meeting") ?? "").trim();
+  if (url && (!URL.canParse(url) || !url.startsWith("https://"))) redirect(`/admin/events/${id}?error=Use+an+HTTPS+meeting+link`);
+  const { error } = url ? await db.from("event_meetings").upsert({event_id:id,meeting_url:url})
+    : await db.from("event_meetings").delete().eq("event_id",id);
+  if (error) redirect(`/admin/events/${id}?error=Meeting+save+failed`);
+  revalidatePath("/", "layout");
+}

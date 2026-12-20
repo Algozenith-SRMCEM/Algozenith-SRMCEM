@@ -302,4 +302,22 @@ do $$ begin
   begin perform * from registration_export('00000000000000000000000000000010'); raise exception 'volunteer exported';
   exception when insufficient_privilege then null; end;
 end $$;
+select pg_temp.check_that(not exists(select from my_attendance()),'scanner has no student records');
+reset role;
+insert into events(id,title,slug,category,starts_at,status) values
+ ('00000000000000000000000000000234','Claim','claim','Workshop',now()+interval '1 day','published');
+insert into event_registrations(id,event_id,full_name,email) values
+ ('00000000000000000000000000000235','00000000000000000000000000000234','Test','fixture1@example.invalid');
+insert into event_passes(registration_id,credential_digest,receipt_digest)
+ values('00000000000000000000000000000235','guest-entry','guest-secret');
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
+select pg_temp.check_that((select count(*)=1 from my_attendance()),'own sessions only');
+do $$ begin
+  begin perform claim_guest_registration('00000000000000000000000000000235','wrong'); raise exception 'wrong token';
+  exception when insufficient_privilege then null; end;
+end $$;
+select claim_guest_registration('00000000000000000000000000000235','guest-secret');
+select pg_temp.check_that(exists(select from event_registrations where id='00000000000000000000000000000235' and user_id=auth.uid()),'claim matched');
+select pg_temp.check_that((select registrations=3 and present=1 from chapter_totals()),'count active, non-demo registrations');
 rollback;

@@ -8,18 +8,24 @@ export const metadata = { title: "Attendance" };
 
 export default async function Attendance() {
   const { db, rows } = await studentRecords();
-  const records = rows.length ? checked(await db.from("attendance_records")
-    .select("id,present,registration_id,recorded_at").in("registration_id", rows.map(r => r.id))
-    .order("recorded_at", { ascending: false })) : [];
+  type Mark = { registration:string; session_name:string; marked:boolean; recorded:string; finalized:boolean };
+  const records = checked(await db.rpc("my_attendance").returns<Mark[]>());
+  const finalized = records.filter(mark => mark.finalized);
   return (
     <>
       <h1 className="text-3xl font-bold">Attendance</h1>
       <Scanner />
+      {rows.filter(row => row.status !== "cancelled").map(row => {
+        const counted = finalized.filter(mark => mark.registration === row.id);
+        return <p key={row.id}>{row.events?.title ?? "Event"} · {counted.length
+          ? counted.filter(mark => mark.marked).length + "/" + counted.length + " finalized sessions attended"
+          : "Attendance pending"}</p>;
+      })}
       <Panel title="Session records" empty="Recorded attendance will appear after the chapter checks you in or imports the register.">
-        {records.map(record => (
-          <li key={record.id}>
-            <strong>{rows.find(r => r.id === record.registration_id)?.events?.title ?? "Past event"}</strong>
-            <p>{record.present ? "Present" : "Absent"} · Recorded {formatDate(record.recorded_at, true)} IST</p>
+        {records.map((record,i) => (
+          <li key={i}>
+            <strong>{rows.find(r => r.id === record.registration)?.events?.title ?? "Past event"}</strong> · {record.session_name}
+            <p>{record.marked ? "Present" : "Absent"} · Recorded {formatDate(record.recorded, true)} IST</p>
           </li>
         ))}
       </Panel>

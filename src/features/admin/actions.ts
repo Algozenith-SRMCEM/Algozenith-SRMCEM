@@ -49,6 +49,14 @@ export async function saveRecord(moduleKey: string, id: string | null, formData:
   const m = getModule(moduleKey);
   await requireAdmin({ write: true, module: moduleKey });
   const payload: Record<string, unknown> = {};
+  if (moduleKey === "events" && id) {
+    const db = await createClient();
+    const { data } = await db.from("events").select("status").eq("id",id).single();
+    if (data?.status === "published") {
+      const { data: chapterLead } = await db.rpc("has_role",{roles:["chapter_lead"]});
+      if (!chapterLead) payload.status = "draft";
+    }
+  }
   const errors: string[] = [];
 
   for (const f of m.fields) {
