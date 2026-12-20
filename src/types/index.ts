@@ -21,6 +21,7 @@ export interface PostRow {
   cover_url: string | null; featured: boolean; published_at: string | null;
 }
 export interface TeamMemberRow {
+  department: string | null;
   id: string; full_name: string; designation: string; section: string; branch: string | null;
   academic_year: string | null; bio: string | null; photo_url: string | null; skills: string[] | null;
   linkedin_url: string | null; github_url: string | null; is_alumni: boolean;

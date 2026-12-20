@@ -1,4 +1,5 @@
 "use server";
+import { communityLinks } from "@/lib/community";
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
@@ -114,7 +115,9 @@ export async function deleteRecord(moduleKey: string, id: string) {
 export async function saveSettings(formData: FormData) {
   await requireAdmin({ write: true, module: "settings" });
   const keys = ["contact_email", "contact_phone", "address", "github_url", "linkedin_url", "instagram_url", "whatsapp_url", "footer_note"];
-  const rows = keys.map((key) => ({ key, value: String(formData.get(key) ?? "").trim() })).filter((r) => r.value);
+  const rows = keys.map((key) => ({ key, value: String(formData.get(key) ?? "").trim() })).filter((r) => r.value || r.key === "whatsapp_url");
+  const invites = rows.find((r) => r.key === "whatsapp_url")?.value;
+  if (invites && !communityLinks(invites).length) redirect("/admin/settings?error=Invalid+WhatsApp+invites");
   const supabase = await createClient();
   const { error } = await supabase.from("site_settings").upsert(rows, { onConflict: "key" });
   if (error) redirect("/admin/settings?error=Could+not+save+settings");

@@ -40,3 +40,29 @@ test("legacy registration leads to Google sign-in without password inputs", asyn
   await page.goto("/auth/callback");
   await expect(page).toHaveURL(/login\?error=link/);
 });
+
+test("phone layout keeps invitations private and tracks on Resources", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("tablist")).toHaveCount(0);
+  await expect(page.getByText("No projects showcased yet")).toHaveCount(0);
+  for (const src of ["/algozenith-logo.webp", "/srmcem.jpeg"]) {
+    const logo = page.locator(`footer img[src="${src}"]`);
+    await logo.scrollIntoViewIfNeeded();
+    await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  }
+  await page.getByRole("link", { name: "Join Community", exact: true }).click();
+  await expect(page).toHaveURL(/login\?next=(%2F|\/)community/);
+  await expect(page.locator('a[href*="chat.whatsapp.com"]')).toHaveCount(0);
+  await page.goto("/resources");
+  await page.getByRole("tab").first().press("ArrowRight");
+  await expect(page.getByRole("tabpanel")).toContainText("Full-Stack Development");
+  await page.getByRole("tab").last().click();
+  await expect(page.getByRole("tabpanel")).toContainText("First-Year Roadmap");
+  for (const path of ["/resources", "/", "/team", "/about", "/join"]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360);
+  }
+});
