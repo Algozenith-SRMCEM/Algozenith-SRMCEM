@@ -162,4 +162,52 @@ select revoke_organizer(id,false) from role_assignments where user_id='000000000
 reset role;
 delete from auth.users where id='00000000000000000000000000000002';
 select pg_temp.check_that(not exists(select from profiles where id='00000000000000000000000000000002'),'profile cascade');
+
+-- Operations console and privacy boundaries
+insert into mentors(id,full_name,kind,expertise,status)
+  values('00000000000000000000000000000099','Example','Staff',array['Testing'],'published');
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000006';
+do $$ begin
+  begin perform set_maintenance(true,'unauthorized'); raise exception 'coordinator paused site';
+  exception when insufficient_privilege then null; end;
+  begin perform manage_editorial('mentors','00000000000000000000000000000099','remove'); raise exception 'foreign delete';
+  exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000003';
+select set_maintenance(true,'Back soon');
+select manage_editorial('mentors','00000000000000000000000000000099','remove');
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
+select pg_temp.check_that(maintenance_active(),'pause visible');
+select pg_temp.check_that(not exists(select from mentors where full_name='Example'),'removed hidden');
+select pg_temp.check_that(not exists(select from editorial_bin),'bin private');
+do $$ begin
+  begin update event_registrations set status='registered' where false; raise exception 'write not blocked';
+  exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000004';
+select set_maintenance(false,'');
+select pg_temp.check_that(not maintenance_active(),'recovered');
+select manage_editorial('mentors','00000000000000000000000000000099','restore');
+select pg_temp.check_that(exists(select from mentors where full_name='Example'),'restored');
+select manage_editorial('mentors','00000000000000000000000000000099','remove');
+reset role;
+update editorial_bin set removed_at=now()-interval '31 days';
+update auth.users set email_confirmed_at=now() where email='fixture1@example.invalid';
+insert into auth.identities values('00000000000000000000000000000001','google','{"email":"fixture1@example.invalid","email_verified":true}');
+set local role authenticated;
+select pg_temp.check_that(purge_expired_content()=1 and not exists(select from editorial_bin),'expired purge');
+select pg_temp.check_that(purge_expired_content()=0,'purge retry');
+select advance_year(2026);
+select pg_temp.check_that(is_super() and exists(select from academic_years where is_current and start_year=2027),'term preserves roles');
+do $$ begin
+  begin perform transfer_lead((select id from role_assignments where user_id=auth.uid() and revoked_at is null),
+    '00000000000000000000000000000005'); raise exception 'unverified handover' using errcode='23514';
+  exception when raise_exception then if sqlerrm<>'Select a different verified successor' then raise; end if; end;
+end $$;
+select pg_temp.check_that(is_super(),'failed handover retained access');
+select transfer_lead(id,'00000000000000000000000000000001') from role_assignments where user_id=auth.uid() and revoked_at is null;
+select pg_temp.check_that(not is_super(),'outgoing access removed');
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
+select pg_temp.check_that(is_super(),'incoming access granted');
 rollback;
