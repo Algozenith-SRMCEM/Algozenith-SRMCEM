@@ -18,6 +18,7 @@ export default async function Certificates() {
           <li key={record.id}>
             <strong>{rows.find(r => r.id === record.registration_id)?.events?.title ?? "Past event"}</strong>
             <p>{record.category} · Issued {formatDate(record.issued_at)} · Revision {record.revision}</p>
+            <a href={`/dashboard/certificates/${record.id}`} download className="underline">Download PDF</a>
           </li>
         ))}
       </Panel>

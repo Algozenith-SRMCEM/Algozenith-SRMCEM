@@ -271,4 +271,21 @@ select pg_temp.check_that(record_presence('00000000000000000000000000000020','ma
   from event_registrations where email='guest@example.invalid';
 select pg_temp.check_that(record_presence('00000000000000000000000000000020','manual',null,id,false,'Review')='corrected','correction')
   from event_registrations where email='guest@example.invalid';
+reset role;
+update event_sessions set finalized_at=now() where title='Session';
+set local role authenticated;
+do $$ declare t uuid; ids uuid[]; cert uuid; target uuid:='00000000000000000000000000000010';
+begin
+  select array_agg(registration) into ids from certificate_candidates(target,80) where exclusion is null;
+  if cardinality(ids) is distinct from 1 then raise exception 'Expected one eligible student'; end if;
+  t:=save_template(target,'Workshop',target::text||'/file.jpg','{}');
+  if issue_batch(t,80,ids)<>1 then raise exception 'Issue failed'; end if;
+  if issue_batch(t,80,ids)<>0 then raise exception 'Duplicate issuance'; end if;
+  select id into strict cert from certificates where category='Workshop' and revoked_at is null;
+  perform revoke_certificate(cert,'Test correction');
+  if issue_batch(t,80,ids)<>1 then raise exception 'Reissue failed'; end if;
+  if not exists(select from certificates where revision=2 and category='Workshop') then raise exception 'Missing revision'; end if;
+end $$;
+reset role;
+select pg_temp.check_that((select count(*)=1 from email_queue where status='pending'),'one pending delivery');
 rollback;
