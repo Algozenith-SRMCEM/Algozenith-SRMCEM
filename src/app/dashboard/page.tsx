@@ -1,60 +1,53 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { requireUser } from "@/lib/supabase/auth";
-import { createClient } from "@/lib/supabase/server";
-import { formatDate } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/Button";
+import { Panel } from "@/features/dashboard/Panel";
+import { studentRecords } from "@/features/dashboard/data";
+import { checked, currentRegistrations } from "@/features/dashboard/records";
+import { formatDate } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };
+export const metadata = { title: "Student dashboard" };
 
 export default async function DashboardPage() {
-  const user = await requireUser();
-  const supabase = await createClient();
-  const [{ data: profile }, { data: regs }, { data: teams }, { data: projects }, { data: saved }] = await Promise.all([
-    supabase.from("profiles").select("full_name,branch,year").eq("id", user.id).maybeSingle(),
-    supabase.from("event_registrations").select("id, events(title,slug,starts_at)").eq("user_id", user.id),
-    supabase.from("competition_team_members").select("team_id, competition_teams(name,status,competitions(title,slug))").eq("user_id", user.id),
-    supabase.from("projects").select("id,title,status").eq("submitted_by", user.id),
-    supabase.from("saved_resources").select("resource_id, resources(id,title)").eq("user_id", user.id),
+  const { db, user, rows } = await studentRecords();
+  const [profile, projects, saved] = await Promise.all([
+    db.from("profiles").select("full_name,branch,year,institution,course,graduation_year").eq("id", user.id).maybeSingle(),
+    db.from("projects").select("id,title,status").eq("submitted_by", user.id),
+    db.from("saved_resources").select("resource_id,resources(title,status)").eq("user_id", user.id)
+      .returns<{ resource_id: string; resources: { title: string; status: string } | null }[]>(),
   ]);
-  type Ev = { id: string; events: { title: string; slug: string; starts_at: string } | null };
-  const events = (regs ?? []) as unknown as Ev[];
-  const upcoming = events.filter((r) => r.events && new Date(r.events.starts_at) > new Date());
-  const cards = [
-    ["Registered events", String(events.length)],
-    ["Competition teams", String(teams?.length ?? 0)], ["Submitted projects", String(projects?.length ?? 0)],
-  ];
+  if (profile.error) throw new Error("Profile unavailable");
+  const student = profile.data;
+  const upcoming = currentRegistrations(rows, Date.now());
+  const next = upcoming[0]?.events;
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-extrabold">Welcome, {profile?.full_name ?? "student"}</h1>
-        <p className="mt-1 text-sm text-slate-600">{[profile?.branch, profile?.year && `Year ${profile.year}`].filter(Boolean).join(", ") || "Complete your profile to personalize your dashboard."}</p>
+    <>
+      <header>
+        <p className="mb-2 font-ui text-xs font-bold uppercase tracking-widest">Student dashboard</p>
+        <h1 className="text-4xl font-bold">Welcome, {student?.full_name || "student"}</h1>
+        {student && Object.values(student).every(Boolean)
+          ? <p>{student.branch} · Year {student.year} · {student.institution}</p>
+          : <Link href="/dashboard/profile" className="underline">Complete your private profile</Link>}
+      </header>
+      <section className="space-y-4 border border-ink bg-[#C6C9FF] p-6 shadow-brutal">
+        <p className="font-ui text-sm font-bold uppercase tracking-wider">{next ? "Next on your schedule" : "Get involved"}</p>
+        <h2 className="text-3xl font-bold">{next?.title ?? "Find your next event"}</h2>
+        <p>{next ? formatDate(next.starts_at, true) + " IST" : "You have no upcoming registrations. Explore workshops, contests and bootcamps."}</p>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href={next ? "/dashboard/passes" : "/events"}>{next ? "View passes" : "Browse events"}</ButtonLink>
+          <ButtonLink variant="secondary" href={next ? `/events/${next.slug}` : "/community"}>{next ? "Event details" : "Join community"}</ButtonLink>
+        </div>
+      </section>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Panel title="Saved resources" empty="Save notes and guides from the library to find them here."
+          action={<ButtonLink href="/resources" variant="secondary">Open library</ButtonLink>}>
+          {checked(saved).map(({ resource_id, resources }) => resources?.status === "published" &&
+            <li key={resource_id}><a className="underline" href={`/resources/${resource_id}/download`}>{resources.title}</a></li>)}
+        </Panel>
+        <Panel title="My projects" empty="You haven’t submitted a project yet."
+          action={<ButtonLink href="/dashboard/projects/new" variant="secondary">Submit a project</ButtonLink>}>
+          {checked(projects).map(p => <li key={p.id}>{p.title} · {p.status}</li>)}
+        </Panel>
       </div>
-      <ul className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-        {cards.map(([l, v]) => <li key={l} className="rounded-xl border border-line bg-white p-4"><p className="text-2xl font-extrabold">{v}</p><p className="text-xs text-slate-600">{l}</p></li>)}
-      </ul>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Upcoming events" empty="You have not registered for any upcoming events." cta={<ButtonLink href="/events" variant="secondary">Browse events</ButtonLink>}>
-          {upcoming.map((r) => <li key={r.id}><Link className="text-brand hover:underline" href={`/events/${r.events!.slug}`}>{r.events!.title}</Link> <span className="text-slate-500">&middot; {formatDate(r.events!.starts_at)}</span></li>)}
-        </Panel>
-        <Panel title="My projects" empty="You have not submitted a project yet." cta={<ButtonLink href="/dashboard/projects/new" variant="secondary">Submit a project</ButtonLink>}>
-          {(projects ?? []).map((p) => <li key={p.id}>{p.title} <span className="rounded bg-surface px-2 py-0.5 text-xs capitalize">{p.status}</span></li>)}
-        </Panel>
-        <Panel title="Saved resources" empty="Save resources from the library to find them here." cta={<ButtonLink href="/resources" variant="secondary">Open library</ButtonLink>}>
-          {((saved ?? []) as unknown as { resource_id: string; resources: { title: string } | null }[]).map((s) => <li key={s.resource_id}>{s.resources?.title}</li>)}
-        </Panel>
-      </div>
-    </div>
-  );
-}
-
-function Panel({ title, empty, cta, children }: { title: string; empty: string; cta: React.ReactNode; children: React.ReactNode }) {
-  const items = Array.isArray(children) ? children : children ? [children] : [];
-  return (
-    <section className="rounded-xl border border-line bg-white p-5">
-      <h2 className="font-heading text-lg font-bold">{title}</h2>
-      {items.length ? <ul className="mt-3 space-y-2 text-sm">{children}</ul> : <p className="mt-3 text-sm text-slate-600">{empty}</p>}
-      <div className="mt-4">{cta}</div>
-    </section>
+    </>
   );
 }

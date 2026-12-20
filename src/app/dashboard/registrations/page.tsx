@@ -1,45 +1,54 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { requireUser } from "@/lib/supabase/auth";
-import { createClient } from "@/lib/supabase/server";
-import { formatDate } from "@/lib/utils";
+import { ButtonLink } from "@/components/ui/Button";
 import { CancelButton } from "@/features/events/CancelButton";
+import { Panel } from "@/features/dashboard/Panel";
+import { studentRecords } from "@/features/dashboard/data";
+import { checked, currentRegistrations, type Registration } from "@/features/dashboard/records";
+import { formatDate } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "My registrations", robots: { index: false } };
+export const metadata = { title: "My events" };
 
-type R = { id: string; status: string; events: { title: string; slug: string; starts_at: string } | null };
-const List = ({ items, cancel }: { items: R[]; cancel?: boolean }) => items.length ? (
-  <ul className="space-y-2">{items.map((r) => (
-    <li key={r.id} className="flex items-center justify-between rounded-lg border border-line bg-white px-4 py-3 text-sm">
-      <span><Link className="font-semibold text-brand" href={`/events/${r.events!.slug}`}>{r.events!.title}</Link> <span className="text-slate-500">&middot; {formatDate(r.events!.starts_at)}</span></span>
-      {cancel && <CancelButton id={r.id} />}
-    </li>))}</ul>
-) : <p className="text-sm text-slate-600">None yet.</p>;
+type Team = { team_id: string; competition_teams: {
+  name: string; status: string; competitions: { title: string; slug: string } | null;
+} | null };
 
 export default async function RegistrationsPage() {
-  const user = await requireUser();
-  const supabase = await createClient();
-  const [{ data: regs }, { data: teams }] = await Promise.all([
-    supabase.from("event_registrations").select("id,status,events(title,slug,starts_at)").eq("user_id", user.id),
-    supabase.from("competition_team_members").select("team_id, competition_teams(name,status,competitions(title,slug))").eq("user_id", user.id),
-  ]);
-  type T = { team_id: string; competition_teams: { name: string; status: string; competitions: { title: string; slug: string } | null } | null };
-  const events = ((regs ?? []) as unknown as R[]).filter((r) => r.events);
-  const up = events.filter((r) => new Date(r.events!.starts_at) > new Date());
-  const past = events.filter((r) => new Date(r.events!.starts_at) <= new Date());
+  const { db, user, rows } = await studentRecords();
+  const teams = checked(await db.from("competition_team_members")
+    .select("team_id,competition_teams(name,status,competitions(title,slug))")
+    .eq("user_id", user.id).returns<Team[]>());
+  const now = Date.now();
+  const current = currentRegistrations(rows, now);
+  function registration({ id, events, status }: Registration) {
+    return (
+      <li key={id} className="space-y-2">
+        {events?.status === "published"
+          ? <Link className="font-bold underline" href={`/events/${events.slug}`}>{events.title}</Link>
+          : <strong>Event unavailable</strong>}
+        <p className="capitalize">{status}{events && " · " + formatDate(events.starts_at, true) + " IST"}</p>
+        {status === "registered" && events?.status === "published" &&
+          now < Date.parse(events.cancellation_deadline ?? events.starts_at) && <CancelButton id={id} />}
+      </li>
+    );
+  }
   return (
-    <div className="space-y-8">
-      <h1 className="text-3xl font-extrabold">Events and competitions</h1>
-      <section><h2 className="mb-3 font-heading text-lg font-bold">Upcoming events</h2><List items={up} cancel /></section>
-      <section><h2 className="mb-3 font-heading text-lg font-bold">Past events</h2><List items={past} /></section>
-      <section>
-        <h2 className="mb-3 font-heading text-lg font-bold">Competition teams</h2>
-        {(teams ?? []).length ? <ul className="space-y-2">{((teams ?? []) as unknown as T[]).map((t) => (
-          <li key={t.team_id} className="rounded-lg border border-line bg-white px-4 py-3 text-sm">
-            <Link className="font-semibold text-brand" href={`/competitions/${t.competition_teams?.competitions?.slug}`}>{t.competition_teams?.competitions?.title}</Link>
-            <span className="text-slate-600"> &middot; Team {t.competition_teams?.name} &middot; <span className="capitalize">{t.competition_teams?.status}</span></span>
-          </li>))}</ul> : <p className="text-sm text-slate-600">You are not on a competition team.</p>}
-      </section>
-    </div>
+    <>
+      <h1 className="text-3xl font-bold">My events</h1>
+      <Panel title="Upcoming and ongoing" empty="You have no active events."
+        action={<ButtonLink href="/events">Browse events</ButtonLink>}>
+        {current.map(registration)}
+      </Panel>
+      <Panel title="Registration history" empty="No earlier registrations.">
+        {rows.filter(r => !current.includes(r)).map(registration)}
+      </Panel>
+      <Panel title="Competition teams" empty="You have not joined a competition team.">
+        {teams.map(({ team_id, competition_teams: team }) => team && (
+          <li key={team_id}>
+            {team.competitions && <Link className="underline" href={`/competitions/${team.competitions.slug}`}>{team.competitions.title}</Link>}
+            <p>{team.name} · {team.status}</p>
+          </li>
+        ))}
+      </Panel>
+    </>
   );
 }

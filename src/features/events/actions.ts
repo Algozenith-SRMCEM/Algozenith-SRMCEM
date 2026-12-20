@@ -43,8 +43,9 @@ export async function cancelRegistration(registrationId: string): Promise<Action
   const user = await getUser();
   if (!user) return { ok: false, message: "Log in first." };
   const supabase = await createClient();
-  const { error } = await supabase.from("event_registrations").delete().eq("id", registrationId).eq("user_id", user.id);
-  if (error) return { ok: false, message: "Could not cancel the registration." };
+  const { data, error } = await supabase.from("event_registrations").delete().eq("id", registrationId).eq("user_id", user.id).eq("status", "registered").select("id").maybeSingle();
+  if (error || !data) return { ok: false, message: "Cancellation unavailable. Refresh to check your registration and deadline." };
+  revalidatePath("/dashboard", "layout");
   revalidatePath("/dashboard/registrations");
   return { ok: true, message: "Registration cancelled." };
 }
