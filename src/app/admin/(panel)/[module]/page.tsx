@@ -70,8 +70,8 @@ export default async function ModuleListPage({ params, searchParams }: { params:
                   {m.columns.map((c) => <td key={c} className="max-w-xs truncate px-4 py-3 capitalize-none">{show(r[c], c)}</td>)}
                   <td className="whitespace-nowrap px-4 py-3">
                     <div className="flex flex-wrap items-center gap-3">
-                      {(m.fields.length > 0) && <Link className="font-semibold text-brand" href={`/admin/${key}/${id}`}>{writable ? "Edit" : "View"}</Link>}
-                      {writable && m.statuses && m.statusField && m.statuses.filter((s) => s !== r[m.statusField!]).map((s) => (
+                      {(m.fields.length > 0) && <Link className="font-semibold text-ink underline" href={`/admin/${key}/${id}`}>{writable ? "Edit" : "View"}</Link>}
+                      {writable && key !== "events" && m.statuses && m.statusField && m.statuses.filter((s) => s !== r[m.statusField!]).map((s) => (
                         <form key={s} action={setStatus.bind(null, key, id, s)}><button className="text-slate-700 hover:text-brand">{s === m.publishedStatus ? "Publish" : s === "archived" ? "Archive" : s.replace("_", " ")}</button></form>
                       ))}
                       {writable && recyclable.has(key) && !m.noDelete && <form action={deleteRecord.bind(null, key, id)}><ConfirmButton message="Move to recycle bin? Super Admins can restore it for 30 days." className="text-red-600 hover:underline">Move to bin</ConfirmButton></form>}

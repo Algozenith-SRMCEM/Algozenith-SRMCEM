@@ -1,3 +1,4 @@
+import { EventReview } from "@/features/admin/EventReview";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +23,7 @@ export default async function EditRecord({ params, searchParams }: { params: Pro
         <div className="sm:col-span-2"><dt className="font-semibold">Interests</dt><dd>{((data as Record<string, unknown>).interests as string[] | null)?.join(", ")}</dd></div>
       </dl>}
       {key === "messages" && <div className="max-w-3xl rounded-xl border border-line bg-white p-5 text-sm"><p><strong>{String((data as Record<string, unknown>).name)}</strong> ({String((data as Record<string, unknown>).email)})</p><p className="mt-2 whitespace-pre-line">{String((data as Record<string, unknown>).message)}</p></div>}
+      {key === "events" && <EventReview id={id} revision={data.revision} status={data.status} submitted={data.submitted} cancelled={!!data.cancelled_at} />}
       <RecordForm m={m} record={data as Record<string, unknown>} readOnly={role === "VIEWER"} />
     </div>
   );

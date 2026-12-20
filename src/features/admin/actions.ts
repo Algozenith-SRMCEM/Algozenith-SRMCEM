@@ -62,8 +62,13 @@ export async function saveRecord(moduleKey: string, id: string | null, formData:
       }
       const text = typeof raw === "string" ? raw.trim() : "";
       if (!text) { if (f.required) errors.push(`${f.label} is required.`); else payload[f.name] = null; continue; }
-      if (f.type === "number") { const n = Number(text); if (!Number.isFinite(n)) errors.push(`${f.label} must be a number.`); else payload[f.name] = n; }
-      else if (f.type === "datetime") { const d = new Date(text); if (isNaN(d.getTime())) errors.push(`${f.label} is not a valid date.`); else payload[f.name] = d.toISOString(); }
+      if (f.name === "eligible_years") {
+        const years = text.split(",").map(Number);
+        if (years.some(y => !Number.isInteger(y) || y < 1 || y > 4)) errors.push("Use years 1 to 4, separated by commas.");
+        else payload[f.name] = [...new Set(years)];
+      }
+      else if (f.type === "number") { const n = Number(text); if (!Number.isFinite(n)) errors.push(`${f.label} must be a number.`); else payload[f.name] = n; }
+      else if (f.type === "datetime") { const d = new Date(text + "+05:30"); if (isNaN(d.getTime())) errors.push(`${f.label} is not a valid date.`); else payload[f.name] = d.toISOString(); }
       else if (f.type === "url") { if (!z.string().url().safeParse(text).success) errors.push(`${f.label} must be a full link starting with https://`); else payload[f.name] = text; }
       else if (f.type === "tags") payload[f.name] = text.split("\n").map((s) => s.trim()).filter(Boolean);
       else if (f.type === "select") { if (f.options && !f.options.includes(text)) errors.push(`${f.label} has an invalid value.`); else payload[f.name] = text; }
@@ -88,7 +93,7 @@ export async function saveRecord(moduleKey: string, id: string | null, formData:
 export async function setStatus(moduleKey: string, id: string, status: string) {
   const m = getModule(moduleKey);
   await requireAdmin({ write: true, module: moduleKey });
-  if (!m.statusField || !m.statuses?.includes(status)) throw new Error("Invalid status");
+  if (moduleKey === "events" || !m.statusField || !m.statuses?.includes(status)) throw new Error("Invalid status");
   const patch: Record<string, unknown> = { [m.statusField]: status };
   if (m.publishedAtField && status === m.publishedStatus) patch[m.publishedAtField] = new Date().toISOString();
   const supabase = await createClient();

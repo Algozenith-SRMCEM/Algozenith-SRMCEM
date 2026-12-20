@@ -1,3 +1,5 @@
+import { signEvent, digest, signingReady, qrImage } from "@/features/events/credentials";
+import { Pass } from "@/features/events/Pass";
 import { ButtonLink } from "@/components/ui/Button";
 import { studentRecords } from "@/features/dashboard/data";
 import { Panel } from "@/features/dashboard/Panel";
@@ -10,11 +12,19 @@ export const metadata = { title: "My passes" };
 export default async function Passes() {
   const { rows, user, now } = await studentRecords();
   const active = currentRegistrations(rows, now);
-  // Passes are server-only. Recheck ownership at the join and never select credential_digest.
+  // Passes are server-only. Recheck ownership at the join and check the digest before rendering.
   const passes = active.length && isAdminClientConfigured() ? checked(await createAdminClient()
-    .from("event_passes").select("registration_id,revoked_at,event_registrations!inner(user_id)")
+    .from("event_passes").select("registration_id,revoked_at,credential_digest,event_registrations!inner(user_id)")
     .eq("event_registrations.user_id", user.id).eq("event_registrations.status", "registered")
     .in("registration_id", active.map(r => r.id))) : null;
+  const images = new Map<string, string>();
+  if (signingReady()) {
+    for (const pass of passes ?? []) {
+      const token = signEvent("entry", pass.registration_id);
+      if (!pass.revoked_at && digest(token) === pass.credential_digest)
+        images.set(pass.registration_id, await qrImage(token));
+    }
+  }
   return (
     <>
       <h1 className="text-3xl font-bold">My passes</h1>
@@ -27,7 +37,7 @@ export default async function Passes() {
             </span>
             <h3 className="text-xl font-bold">{events.title}</h3>
             <p>{formatDate(events.starts_at, true)} IST · {events.venue || "Venue to be announced"}</p>
-            <p className="text-sm text-mute">This status is not an entry credential. Contact the organizer for check-in instructions.</p>
+            {images.has(id) ? <Pass image={images.get(id)!} /> : <p>Contact the organizer for check-in instructions.</p>}
             <ButtonLink href={`/events/${events.slug}`} variant="secondary">Event details</ButtonLink>
           </li>
         ))}
