@@ -68,8 +68,14 @@ do $$ begin
   begin insert into storage.objects(bucket_id) values ('certificate-templates'); raise exception 'template upload';
   exception when insufficient_privilege then null; end;
 end $$;
+do $$ begin
+  begin insert into event_registrations(event_id,user_id,full_name,email) values('00000000000000000000000000000010',auth.uid(),'Test','x@example.invalid');
+    raise exception 'direct registration'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
 insert into event_registrations(event_id,user_id,full_name,email,institution,roll_number)
 values ('00000000000000000000000000000010',auth.uid(),'Student','fixture1@example.invalid','Other','ABC');
+set local role authenticated;
 select pg_temp.check_that((select count(*)=1 from event_meetings),'registered meeting access');
 reset role;
 insert into event_sessions(id,event_id,title,opens_at,closes_at)
@@ -124,6 +130,7 @@ set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000007';
 select pg_temp.check_that((select count(*)=1 from audit_logs), 'department log scope');
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000004';
 select pg_temp.check_that(is_super(), 'technical lead admin');
+update events set submitted=true where slug='draft';
 do $$ begin
   begin update events set status='published' where slug='draft'; raise exception 'co-lead approved';
   exception when insufficient_privilege then null; end;
@@ -182,7 +189,7 @@ select pg_temp.check_that(maintenance_active(),'pause visible');
 select pg_temp.check_that(not exists(select from mentors where full_name='Example'),'removed hidden');
 select pg_temp.check_that(not exists(select from editorial_bin),'bin private');
 do $$ begin
-  begin update event_registrations set status='registered' where false; raise exception 'write not blocked';
+  begin update saved_resources set resource_id=resource_id where false; raise exception 'write not blocked';
   exception when insufficient_privilege then null; end;
 end $$;
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000004';
@@ -210,4 +217,37 @@ select transfer_lead(id,'00000000000000000000000000000001') from role_assignment
 select pg_temp.check_that(not is_super(),'outgoing access removed');
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
 select pg_temp.check_that(is_super(),'incoming access granted');
+
+reset role;
+insert into events(id,title,slug,category,starts_at,capacity,eligible_years,registration_mode) values
+ ('00000000000000000000000000000123','Limited','limited','Workshop',now()+interval '3 days',1,array[2],'guest');
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000003';
+select review_event('00000000000000000000000000000123',1,'submit');
+select review_event('00000000000000000000000000000123',1,'approve');
+select pg_temp.check_that(not has_function_privilege('authenticated','reserve_event(uuid,uuid,uuid,jsonb,text,text,jsonb)','execute'),'reserve service only');
+set local role service_role;
+do $$ declare
+  event uuid:='00000000000000000000000000000123';
+  reg uuid:=gen_random_uuid();
+  details jsonb:='{"fullName":"Example","email":"guest2@example.invalid","institution":"Test","year":"2"}';
+begin
+  begin perform reserve_event(event,null,reg,details||'{"year":"1"}'::jsonb,'test','receipt','{}');
+    raise exception 'year accepted' using errcode='23514';
+  exception when raise_exception then if sqlerrm<>'Ineligible' then raise; end if; end;
+  perform reserve_event(event,null,reg,details,'test','receipt','{}');
+  perform reserve_event(event,null,reg,details,'test','receipt','{}');
+  begin perform reserve_event(event,null,gen_random_uuid(),details,'other','other','{}');
+    raise exception 'overbooked' using errcode='23514';
+  exception when raise_exception then if sqlerrm<>'Full' then raise; end if; end;
+  begin perform cancel_reservation(reg,null,'wrong'); raise exception 'wrong receipt';
+  exception when insufficient_privilege then null; end;
+  perform cancel_reservation(reg,null,'receipt');
+  perform cancel_reservation(reg,null,'receipt');
+  if not exists(select from event_passes where registration_id=reg and revoked_at is not null) then raise exception 'pass not revoked'; end if;
+  perform reserve_event(event,null,gen_random_uuid(),details,'other','other','{}');
+end $$;
+set local role authenticated;
+select review_event('00000000000000000000000000000123',1,'cancel');
+select pg_temp.check_that(event_registration_count('00000000000000000000000000000123')=0,'event cancellation');
 rollback;
