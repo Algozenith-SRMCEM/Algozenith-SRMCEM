@@ -16,3 +16,11 @@ Start with the [combined review checklist and migration probe](combined_review.m
 - [ ] D10 — Check public album permissions, contact details and announcements.
 - [ ] D11 — Install the PWA, save a pass, test offline and log out.
 - [ ] D12 — Verify hosting eligibility, backups, privacy review, production settings and final acceptance before launch.
+
+## Event review update
+
+After 0010 apply [0011](../supabase/migrations/0011_lead_review.sql) in Supabase SQL Editor before updating the app. The original combined installer stops at 0010. No new environment variables. Existing pending drafts stay pending.
+
+Test with both leads independently. Return a submitted draft, add a required question using Add question, verify the saved count after refresh, submit, approve and confirm the public form requires the answer. Check a coordinator cannot approve. Only the Chapter Lead should see cancellation and archive controls. A lead can approve their own submission.
+
+Recovery: pause review, restore the previous app and replace both function definitions (review_event_changes and review_event) with their 0006 versions using CREATE OR REPLACE in one transaction. Keep triggers, grants and audit history intact. Review any intervening publications separately.

@@ -130,14 +130,31 @@ set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000007';
 select pg_temp.check_that((select count(*)=1 from audit_logs), 'department log scope');
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000004';
 select pg_temp.check_that(is_super(), 'technical lead admin');
-update events set submitted=true where slug='draft';
+do $$ declare target uuid:='00000000000000000000000000000011'; begin
+  perform review_event(target,1,'submit');
+  perform review_event(target,1,'return');
+  insert into registration_questions(event_id,prompt,required,options)
+    values(target,'Language?',true,'["Java","Python"]');
+  perform review_event(target,2,'submit');
+  begin perform review_event(target,1,'approve'); raise exception 'stale approval';
+  exception when no_data_found then null; end;
+  perform pg_temp.check_that(exists(select from registration_questions where event_id=target and required),'saved question');
+end $$;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000006';
 do $$ begin
-  begin update events set status='published' where slug='draft'; raise exception 'co-lead approved';
+  begin perform review_event('00000000000000000000000000000011',2,'approve'); raise exception 'coordinator approved';
   exception when insufficient_privilege then null; end;
 end $$;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000004';
+do $$ declare target uuid:='00000000000000000000000000000011'; begin
+  perform review_event(target,2,'approve');
+  begin perform review_event(target,2,'cancel'); raise exception 'co-lead cancelled';
+  exception when insufficient_privilege then null; end;
+  begin perform review_event(target,2,'archive'); raise exception 'co-lead archived';
+  exception when insufficient_privilege then null; end;
+end $$;
+select pg_temp.check_that(exists(select from events where slug='draft' and status='published' and not submitted),'co-lead approval');
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000003';
-update events set status='published' where slug='draft';
-select pg_temp.check_that(exists(select from events where slug='draft' and status='published'), 'chapter approval');
 
 -- Google invitations are matched against the verified identity, not editable metadata.
 select invite_organizer('fixture2@example.invalid','coordinator','technical');

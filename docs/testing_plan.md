@@ -9,7 +9,7 @@ At D0 confirm the package manager and repair stale scripts. On PRs require insta
 | 300-person SIH rehearsal | Pause and resume the synthetic mail queue without duplicate issuance or real sends |
 | 99 of 100 seats occupied | Five simultaneous requests allocate exactly one seat |
 | Controlled 100 simultaneous signups | No overbooking or duplicate email or institution-roll pair. Test on disposable data only |
-| Role matrix | Technical Lead cannot approve. Volunteers cannot export. Expired grants fail. Department logs stay scoped |
+| Role matrix | Both leads can approve independently. Only Chapter Lead may cancel or archive via review_event. Volunteers cannot export. Expired grants fail. Department logs stay scoped |
 | Privacy | Second student cannot read first student’s data. Logout clears cached passes. Deletion bypasses recycle bin |
 | Handover | Incoming admins work before outgoing access ends. Public roster history survives |
 | Maintenance | Public writes stop, Super Admin recovery remains available and normal access returns after disable |
