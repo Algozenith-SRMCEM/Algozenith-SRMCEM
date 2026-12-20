@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 104" fill="none" role="img" aria-label="AlgoZenith SRMCEM Chapter">
+  <defs>
+    <mask id="az-banner-z-cutout">
+      <rect width="120" height="120" fill="#fff" />
+      <rect x="47" y="45" width="26" height="6.8" rx="3.4" fill="#000" />
+      <path d="M71.5 51.4 L48.5 70.6" stroke="#000" stroke-width="6.8" stroke-linecap="round" />
+      <rect x="47" y="70.2" width="26" height="6.8" rx="3.4" fill="#000" />
+    </mask>
+  </defs>
+  <g transform="translate(0, -4) scale(0.92)">
+    <path
+      d="M60 12 C55.5 12 52.8 14.8 50.6 19.2 L13.8 92.4 C11.2 97.6 13.8 103 19.5 103 L33.5 103 C36.2 103 38.1 101.3 39.2 98.8 C42.8 90.2 50.7 85 60 85 C69.3 85 77.2 90.2 80.8 98.8 C81.9 101.3 83.8 103 86.5 103 L100.5 103 C106.2 103 108.8 97.6 106.2 92.4 L69.4 19.2 C67.2 14.8 64.5 12 60 12 Z"
+      fill="#0F1F1A"
+      mask="url(#az-banner-z-cutout)"
+    />
+  </g>
+  <text
+    x="118"
+    y="47"
+    fill="#0F1F1A"
+    font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    font-size="44"
+    font-weight="800"
+    letter-spacing="-1.2"
+  >AlgoZenith</text>
+  <text
+    x="119"
+    y="83"
+    fill="#0F1F1A"
+    font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    font-size="27"
+    font-weight="400"
+    letter-spacing="-0.2"
+  >SRMCEM Chapter</text>
+</svg>

@@ -47,7 +47,7 @@ test("phone layout keeps invitations private and tracks on Resources", async ({ 
   await page.goto("/");
   await expect(page.getByRole("tablist")).toHaveCount(0);
   await expect(page.getByText("No projects showcased yet")).toHaveCount(0);
-  for (const src of ["/algozenith-logo.webp", "/srmcem.jpeg"]) {
+  for (const src of ["/algozenith-banner-dark.svg", "/srmcem.png"]) {
     const logo = page.locator(`footer img[src="${src}"]`);
     await logo.scrollIntoViewIfNeeded();
     await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);

@@ -17,7 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-screen bg-surface md:grid md:grid-cols-[260px_1fr]">
       <aside className="bg-navy p-4 text-slate-300 md:sticky md:top-20 md:h-[calc(100vh-5rem)] md:overflow-y-auto">
-        <Logo />
+        <Logo dark />
         <nav aria-label="Admin" className="mt-6 space-y-5 text-sm">
           <Link href="/admin" className="block rounded-lg px-3 py-2 font-semibold text-white hover:bg-white/10">Overview</Link>
           <Link href="/admin/attendance" className="block px-3 py-2 font-semibold text-white">Attendance</Link>

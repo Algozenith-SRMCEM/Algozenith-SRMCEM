@@ -16,7 +16,7 @@ export function Footer({ settings }: { settings: Record<string, string> }) {
     <footer className="bg-navy text-slate-300">
       <Container className="grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
-          <Logo />
+          <Logo dark />
           <Crest />
           <p className="text-sm leading-relaxed">{site.description}</p>
           <p className="text-xs">AlgoZenith (parent platform) &rarr; SRMCEM Chapter (campus community)</p>

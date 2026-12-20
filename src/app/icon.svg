@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="12" fill="#0F1F1A" />
+  <defs>
+    <mask id="az-icon-z-cutout">
+      <rect width="120" height="120" fill="#fff" />
+      <rect x="47" y="45" width="26" height="6.8" rx="3.4" fill="#000" />
+      <path d="M71.5 51.4 L48.5 70.6" stroke="#000" stroke-width="6.8" stroke-linecap="round" />
+      <rect x="47" y="70.2" width="26" height="6.8" rx="3.4" fill="#000" />
+    </mask>
+  </defs>
+  <g transform="translate(5, 5) scale(0.45)">
+    <path
+      d="M60 12 C55.5 12 52.8 14.8 50.6 19.2 L13.8 92.4 C11.2 97.6 13.8 103 19.5 103 L33.5 103 C36.2 103 38.1 101.3 39.2 98.8 C42.8 90.2 50.7 85 60 85 C69.3 85 77.2 90.2 80.8 98.8 C81.9 101.3 83.8 103 86.5 103 L100.5 103 C106.2 103 108.8 97.6 106.2 92.4 L69.4 19.2 C67.2 14.8 64.5 12 60 12 Z"
+      fill="#C9F558"
+      mask="url(#az-icon-z-cutout)"
+    />
+  </g>
+</svg>
