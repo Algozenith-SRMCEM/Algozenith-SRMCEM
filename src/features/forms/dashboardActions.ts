@@ -16,9 +16,11 @@ export async function updateProfile(input: unknown): Promise<ActionResult> {
   const supabase = await createClient();
   // Only whitelisted columns are written. Roles live in admin_roles and can never be set here.
   const { error } = await supabase.from("profiles").update({
+    institution: v.institution, course: v.course, graduation_year: Number(v.graduationYear),
+    roll_number: v.roll || null, interests: v.interests.split(",").map(s => s.trim()).filter(Boolean),
     full_name: v.fullName, phone: v.phone || null, branch: v.branch || null, year: v.year ? Number(v.year) : null,
     github_url: v.githubUrl || null, linkedin_url: v.linkedinUrl || null, bio: v.bio || null,
-  }).eq("id", user.id);
+  }).eq("id", user.id).select("id").single();
   if (error) return { ok: false, message: "Could not save your profile." };
   revalidatePath("/dashboard", "layout");
   return { ok: true, message: "Profile saved." };

@@ -1,61 +1,44 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/server";
-import { loginSchema, registerSchema, type ActionResult } from "@/lib/validations";
-import { rateLimit } from "@/lib/rate-limit";
-import { siteUrl, safeNext } from "@/lib/utils";
-import { z } from "zod";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { safeNext, siteUrl } from "@/lib/utils";
+import { requireUser } from "@/lib/supabase/auth";
+import { cookies } from "next/headers";
+import { randomUUID } from "node:crypto";
 
-const OFFLINE: ActionResult = { ok: false, message: "Accounts are not available yet. The site backend has not been configured." };
-
-export async function signIn(input: unknown, next?: string): Promise<ActionResult> {
-  const parsed = loginSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: "Enter a valid email and a password of 8+ characters.", fieldErrors: parsed.error.flatten().fieldErrors };
-  if (!isSupabaseConfigured()) return OFFLINE;
-  if (!(await rateLimit("login", 10, 600))) return { ok: false, message: "Too many attempts. Please wait a few minutes." };
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) return { ok: false, message: error.message === "Email not confirmed" ? "Verify your email first. Check your inbox for the link." : "Incorrect email or password." };
-  redirect(safeNext(next));
+async function google(callback: URL) {
+  if (!isSupabaseConfigured()) redirect("/login?error=config");
+  const client = await createClient();
+  const { data, error } = await client.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: callback.href, queryParams: { prompt: "select_account" } },
+  });
+  if (error || !data.url) redirect("/login?error=provider");
+  redirect(data.url);
 }
 
-export async function signUp(input: unknown): Promise<ActionResult> {
-  const parsed = registerSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: parsed.error.flatten().fieldErrors };
-  if (!isSupabaseConfigured()) return OFFLINE;
-  if (!(await rateLimit("register", 5, 3600))) return { ok: false, message: "Too many attempts. Please try again later." };
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
-    email: parsed.data.email, password: parsed.data.password,
-    options: { data: { full_name: parsed.data.fullName }, emailRedirectTo: `${siteUrl()}/auth/callback?next=/dashboard` },
+export async function signIn(next: string) {
+  const callback = new URL("/auth/callback", siteUrl());
+  callback.searchParams.set("next", safeNext(next));
+  await google(callback);
+}
+
+export async function deleteAccount(form: FormData) {
+  const user = await requireUser();
+  if (form.get("confirmation") !== "DELETE") redirect("/dashboard/profile?error=confirm");
+  const nonce = randomUUID();
+  const callback = new URL("/auth/callback", siteUrl());
+  callback.searchParams.set("delete", nonce);
+  (await cookies()).set("delete-intent", user.id + ":" + nonce, {
+    httpOnly: true, sameSite: "lax", secure: callback.protocol === "https:", path: "/", maxAge: 300,
   });
-  if (error) return { ok: false, message: "Could not create the account. If you already registered, log in or reset your password." };
-  return { ok: true, message: "Account created. Check your email and click the verification link to finish." };
+  await google(callback);
 }
 
 export async function signOut() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  (await cookies()).delete("delete-intent");
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/");
-}
-
-export async function requestPasswordReset(input: unknown): Promise<ActionResult> {
-  const parsed = z.object({ email: z.string().trim().toLowerCase().email("Enter a valid email") }).safeParse(input);
-  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
-  if (!isSupabaseConfigured()) return OFFLINE;
-  if (!(await rateLimit("reset", 5, 3600))) return { ok: false, message: "Too many attempts. Please try again later." };
-  const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: `${siteUrl()}/auth/callback?next=/reset-password` });
-  return { ok: true, message: "If that email has an account, a reset link is on its way." };
-}
-
-export async function updatePassword(input: unknown): Promise<ActionResult> {
-  const parsed = z.object({ password: z.string().min(8, "Password must be at least 8 characters") }).safeParse(input);
-  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
-  const supabase = await createClient();
-  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
-  if (error) return { ok: false, message: "Could not update the password. Open the reset link again." };
-  return { ok: true, message: "Password updated. You can now continue." };
 }

@@ -12,7 +12,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
       <div className="mx-auto max-w-md rounded-xl border border-line bg-white p-6 sm:p-8">
         <h1 className="mb-6 text-2xl font-extrabold">Admin log in</h1>
         {sp.error === "forbidden" && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">This account does not have admin access.</p>}
-        <AuthForm mode="login" next={safeNext(sp.next, "/admin")} admin />
+        {sp.error && sp.error !== "forbidden" && <p role="alert">Sign-in or account verification failed. Check your Google account and try again.</p>}
+        <AuthForm next={safeNext(sp.next, "/admin")} />
       </div>
     </Container>
   );

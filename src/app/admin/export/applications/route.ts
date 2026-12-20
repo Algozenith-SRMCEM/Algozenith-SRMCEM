@@ -9,7 +9,7 @@ const cell = (v: unknown) => `"${String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").
 export async function GET() {
   const user = await getUser();
   const admin = user ? await getAdminRole(user.id) : null;
-  if (!user || !admin || admin.role === "VIEWER") return new NextResponse("Forbidden", { status: 403 });
+  if (!user || !admin || admin.role !== "SUPER_ADMIN") return new NextResponse("Forbidden", { status: 403 });
   const supabase = await createClient();
   const { data } = await supabase.from("membership_applications").select(cols.join(",")).order("created_at", { ascending: false });
   const csv = [cols.join(","), ...((data ?? []) as unknown as Record<string, unknown>[]).map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");

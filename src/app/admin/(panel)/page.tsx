@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/supabase/auth";
 import type { Metadata } from "next";
 import { countRows, fetchRows } from "@/lib/data";
 import { StatusChart } from "@/features/admin/StatusChart";
@@ -6,6 +7,8 @@ import { formatDate } from "@/lib/utils";
 export const metadata: Metadata = { title: "Overview" };
 
 export default async function AdminOverview({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const admin = await requireAdmin();
+  if (admin.modules) return <p>{admin.role === "VIEWER" ? "Only assigned event scanning is available to volunteers. Scanning opens in D7." : "Use the sidebar to access your department modules. Event operations open in D6."}</p>;
   const { error } = await searchParams;
   const [students, apps, events, regs, comps, resources, projects] = await Promise.all([
     countRows("profiles"), countRows("membership_applications"), countRows("events"), countRows("event_registrations"),
