@@ -9,27 +9,28 @@ export const site = {
 };
 
 export const nav = [
-  { label: "Home", href: "/" },
+  { label: "Events", href: "/events" },
   { label: "About", href: "/about" },
   {
-    label: "Learning",
-    href: "/learning",
+    label: "Resources",
+    href: "/resources",
     children: [
+      { label: "Resource library", href: "/resources", desc: "Tracks, notes and guides" },
       { label: "Learning Hub", href: "/learning", desc: "DSA, development and developer tools" },
       { label: "First-year roadmap", href: "/learning/roadmap", desc: "Month-by-month guide" },
-      { label: "Resources", href: "/resources", desc: "Notes, sheets and guides" },
+      { label: "Competitions", href: "/competitions", desc: "Coding contests and hackathons" },
       { label: "Mentors", href: "/mentors", desc: "Find guidance" },
     ],
   },
-  { label: "Events", href: "/events" },
-  { label: "Competitions", href: "/competitions" },
-  { label: "Resources", href: "/resources" },
+  { label: "Gallery", href: "/gallery" },
   { label: "Our Team", href: "/team" },
-  { label: "Join Us", href: "/join" },
+  { label: "Community", href: "/community" },
 ];
 
 export const footerLinks = {
   quick: [
+    { label: "Join Organizing Team", href: "/join" },
+    { label: "Our Team", href: "/team" },
     { label: "About", href: "/about" },
     { label: "Events", href: "/events" },
     { label: "Competitions", href: "/competitions" },

@@ -1,15 +1,14 @@
+import Image from "next/image";
 import Link from "next/link";
-import { site } from "@/config/site";
 
-/** Placeholder mark - replace with the official AlgoZenith and SRMCEM logo files in /public. */
-export function Logo({ dark }: { dark?: boolean }) {
+export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-3" aria-label="AlgoZenith SRMCEM Chapter home">
-      <span aria-hidden className="grid h-10 w-10 place-items-center rounded-none border border-ink bg-brand font-heading text-lg font-extrabold text-ink shadow-brutal-sm">Z</span>
-      <span className="leading-tight">
-        <span className={`block font-heading text-lg font-extrabold ${dark ? "text-white" : "text-ink"}`}>{site.name}</span>
-        <span className={`block font-ui text-xs ${dark ? "text-slate-300" : "text-mute"}`}>{site.chapter}</span>
-      </span>
+    <Link href="/" className="inline-flex bg-black" aria-label="AlgoZenith SRMCEM Chapter home">
+      <Image src="/algozenith-logo.webp" alt="AlgoZenith SRMCEM Chapter" width={692} height={164} unoptimized className="h-auto w-48" />
     </Link>
   );
+}
+
+export function Crest() {
+  return <Image src="/srmcem.jpeg" alt="Shri Ramswaroop Memorial College of Engineering and Management, Lucknow" width={225} height={223} unoptimized className="h-auto w-16" />;
 }
