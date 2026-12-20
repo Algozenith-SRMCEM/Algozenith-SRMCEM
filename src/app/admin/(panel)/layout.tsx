@@ -16,10 +16,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const groups = ["Content", "People", "Operations"] as const;
   return (
     <div className="min-h-screen bg-surface md:grid md:grid-cols-[260px_1fr]">
-      <aside className="bg-navy p-4 text-slate-300 md:sticky md:top-0 md:h-screen md:overflow-y-auto">
+      <aside className="bg-navy p-4 text-slate-300 md:sticky md:top-20 md:h-[calc(100vh-5rem)] md:overflow-y-auto">
         <Logo />
         <nav aria-label="Admin" className="mt-6 space-y-5 text-sm">
           <Link href="/admin" className="block rounded-lg px-3 py-2 font-semibold text-white hover:bg-white/10">Overview</Link>
+          {!allowed && <Link href="/admin/operations" className="block px-3 py-2 font-semibold text-white">Chapter operations</Link>}
           {groups.map((g) => (
             <div key={g}>
               <p className="px-3 pb-1 text-xs font-semibold text-slate-500">{g}</p>
@@ -31,7 +32,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </nav>
       </aside>
       <div className="min-w-0">
-        <header className="flex items-center justify-between border-b border-line bg-white px-6 py-3">
+        <header className="flex flex-wrap gap-4 [overflow-wrap:anywhere] items-center justify-between border-b border-line bg-white px-6 py-3">
           <p className="text-sm text-slate-600">Signed in as <strong>{user.email}</strong> ({role.replace("_", " ").toLowerCase()})</p>
           <div className="flex items-center gap-5">
             {!allowed && <Link href="/admin/applications" className="relative" aria-label={`${count ?? 0} unread notifications`}><Bell className="h-5 w-5" />{(count ?? 0) > 0 && <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[10px] text-white">{count}</span>}</Link>}

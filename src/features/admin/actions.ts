@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
-import { moduleMap, type AdminField, type AdminModule } from "./modules";
+import { recyclable, moduleMap, type AdminField, type AdminModule } from "./modules";
 import { slugify } from "@/lib/utils";
 import { z } from "zod";
 
@@ -101,13 +101,13 @@ export async function setStatus(moduleKey: string, id: string, status: string) {
 
 export async function deleteRecord(moduleKey: string, id: string) {
   const m = getModule(moduleKey);
-  if (m.noDelete) throw new Error("Not allowed");
+  if (m.noDelete || !recyclable.has(moduleKey)) throw new Error("Not allowed");
   const { role } = await requireAdmin({ write: true, module: moduleKey });
   if (role === "VIEWER") throw new Error("Not allowed");
   const supabase = await createClient();
-  const { error } = await supabase.from(m.table).delete().eq("id", id);
-  if (error) redirect(`/admin/${moduleKey}?error=${encodeURIComponent("Could not delete this record.")}`);
-  await audit("delete", moduleKey, id);
+  const { error } = await supabase.rpc("manage_editorial", { source: m.table, target: id, operation: "remove" });
+  if (error) redirect(`/admin/${moduleKey}?error=${encodeURIComponent("Could not move this record. Move album photos first.")}`);
+
   revalidatePath(`/admin/${moduleKey}`);
   revalidatePath("/", "layout");
 }

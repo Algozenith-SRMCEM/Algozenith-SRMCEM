@@ -14,6 +14,8 @@ export interface AdminModule {
   searchColumn?: string;
 }
 
+export const recyclable = new Set(["resources", "announcements", "mentors", "achievements", "stories", "gallery", "gallery-media", "team", "opportunities"]);
+
 const CONTENT = ["draft", "published", "archived"];
 
 export const modules: AdminModule[] = [
@@ -156,7 +158,7 @@ export const modules: AdminModule[] = [
       { name: "featured", label: "Featured", type: "bool" },
     ] },
   { key: "subscribers", label: "Newsletter subscribers", table: "newsletter_subscribers", titleField: "email", group: "Operations", noCreate: true, columns: ["email", "created_at", "unsubscribed_at"], order: { column: "created_at", ascending: false }, fields: [] },
-  { key: "audit", label: "Audit log", table: "audit_logs", titleField: "action", group: "Operations", noCreate: true, noDelete: true, columns: ["action", "module", "record_id", "created_at"], order: { column: "created_at", ascending: false }, fields: [] },
+  { key: "audit", label: "Audit log", table: "audit_logs", titleField: "action", group: "Operations", noCreate: true, noDelete: true, searchColumn: "module", columns: ["action", "module", "department", "actor_id", "record_id", "created_at"], order: { column: "created_at", ascending: false }, fields: [] },
 ];
 
 export const moduleMap = Object.fromEntries(modules.map((m) => [m.key, m])) as Record<string, AdminModule>;
