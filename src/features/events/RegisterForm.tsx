@@ -1,7 +1,7 @@
 "use client";
 
 import { Pass } from "./Pass";
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { eventRegistrationSchema, type EventRegistrationInput } from "@/lib/validations";
@@ -12,7 +12,7 @@ import { registerForEvent } from "./actions";
 
 export function RegisterForm({ eventId, defaults, guest, questions }: { guest: boolean; questions: { id: string; prompt: string; required: boolean; options: string[] | null }[]; eventId: string; defaults: Partial<EventRegistrationInput> }) {
   const [result, setResult] = useState<Awaited<ReturnType<typeof registerForEvent>> | null>(null);
-  const nonce = useRef("");
+  const [nonce, setNonce] = useState("");
   const [pending, start] = useTransition();
   const { register, handleSubmit, formState: { errors } } = useForm<EventRegistrationInput>({
     resolver: zodResolver(eventRegistrationSchema), defaultValues: { eventId, ...defaults },
@@ -31,8 +31,9 @@ export function RegisterForm({ eventId, defaults, guest, questions }: { guest: b
   );
   return (
     <form onSubmit={handleSubmit((values) => start(async () => {
-      nonce.current ||= crypto.randomUUID();
-      try { setResult(await registerForEvent(values, nonce.current, guest)); }
+      const key = nonce || crypto.randomUUID();
+      setNonce(key);
+      try { setResult(await registerForEvent(values, key, guest)); }
       catch { setResult({ ok: false, message: "Connection interrupted. Retry here with the same details." }); }
     }))} className="space-y-4" noValidate>
       <input type="hidden" {...register("eventId")} />
