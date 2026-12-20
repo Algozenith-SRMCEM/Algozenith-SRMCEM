@@ -1,6 +1,6 @@
 # AlgoZenith SRMCEM • Project plan
 
-20 December 2026 · Planning complete · D0 through D3 merged · [D4 student dashboard](d4_setup.md) in review
+20 December 2026 · Planning complete · D0 through D3 merged · [Combined PR #7](combined_review.md) in review
 
 The chapter runs about one event monthly. Plan for typical groups of 80 offline or 100 online and rehearse the 300-person SIH case. The goal is a ₹0 English event and community website for students from all colleges. Preserve the interactive ID cards and existing visual identity.
 
@@ -8,7 +8,7 @@ The chapter runs about one event monthly. Plan for typical groups of 80 offline 
 
 Private student profiles. Google login only with optional guest registration per event. Fixed session QR codes without location tracking. Chapter Lead alone approves events. Manual annual handover and expiring event grants. One shared Supabase project. Gmail delivery may span multiple days. Public certificate verification waits for V2.
 
-Use main and one feature branch per phase. Require green CI and manual merge. Provide safe previews where feasible. Launch only after D12. Use internal Supabase analytics and include Super Admin maintenance mode. Website and database checks run on GitHub. No cloud configuration or production deployment is implied.
+The co-lead authorized a single combined PR for the current D4–D12 development batch. Keep separate focused commits. Require green CI and manual merge. Provide safe previews where feasible. Launch only after D12. Use internal Supabase analytics and include Super Admin maintenance mode. Website and database checks run on GitHub. No cloud configuration or production deployment is implied.
 
 ## Reading order
 

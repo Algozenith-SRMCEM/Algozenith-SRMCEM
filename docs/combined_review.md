@@ -1,0 +1,46 @@
+# Combined review · PR #7
+
+The co-lead requested one PR for the remaining development. [PR #7](https://github.com/Algozenith-SRMCEM/Algozenith-SRMCEM/pull/7) retains its D4 branch name. D4–D11 code and D12 preparation are staged for review. No hosted changes, real participants, mail or production release are implied. Review the limitations below before use.
+
+## First manual step · establish the database starting point
+
+D1 verification was supplied. Merging a GitHub PR does not apply hosted migrations. Run this read-only query in the intended Supabase SQL Editor.
+
+```sql
+select to_regprocedure('public.accept_chapter_invitation()') is not null as d2_applied,
+       to_regclass('public.editorial_bin') is not null as d5_started,
+       to_regprocedure('public.my_attendance()') is not null as latest_present;
+```
+
+1. Fetch the PR branch. Preserve a database backup and test restoration in isolation. Keep traffic and delivery off while migrating. Do not run a seed or tests on the shared project.
+2. If all three are false after D1, generate the transaction with `node scripts/prepare-sql.mjs 0004`. If only d2_applied is true, use `node scripts/prepare-sql.mjs 0005`. If d5_started or latest_present is true, do not repeat any migration. Reconcile the applied files first. The probe checks representative objects and cannot detect every partial migration.
+3. Review the generated SQL before running it once in the SQL Editor. To copy directly from PowerShell, append ` | Set-Clipboard` to the chosen command. It includes only the selected ordered migrations through 0010 and a verification query. Rerun [verify.sql](../supabase/verify.sql) separately and expect all true. On error roll back the transaction and investigate before retrying.
+4. Follow [D2 setup](d2_setup.md) for Google callbacks, two trusted leads and controlled test identities. Keep NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and the server-only SUPABASE_SERVICE_ROLE_KEY configured in trusted environments.
+5. Generate EVENT_PASS_SECRET once with `openssl rand -hex 32`. Save it privately on the server and in the club secret store. A change invalidates reproducible QR codes and signed download links. Keep ENABLE_CERTIFICATE_MAIL false and DELIVERY_WORKER_SECRET empty during normal testing. Never commit secret values or paste them into chat.
+6. Run `npm ci` and `npm run dev`. Visit http://localhost:3000. Use a trusted HTTPS test origin for phone cameras and OAuth. For the offline test use `npm run build` followed by `npm start`. Review with the co-lead before merge. Production rollout requires separate approval.
+
+## Test in order
+
+1. **D4** · Follow [student checks](d4_setup.md) with two accounts. Verify student records stay private when a student also holds a staff role. The pass and certificate screens now support downloads. Settings contains account deletion.
+2. **D5** · As a Super Admin open /admin/operations. Pause access in a disposable rehearsal, visit the home page signed out and resume from /admin/login. Confirm ordinary organizers cannot resume. Verify /admin/audit scope with a department lead. Remove a test post and restore it. Restore retains prior visibility. Active album photos prevent album removal. Purge is manual after 30 days and does not erase stored media. Use test identities to transfer a lead to a verified Google account with no active role. Verify the previous account loses access. Advance the year only during an actual handover or isolated rehearsal. This archives tagged roster entries and revokes old pending invitations. Review active roles and event grants separately.
+3. **D6** · In /admin/events save a draft with IST times, capacity, years and registration mode. Reopen Edit to set questions, add an optional private meeting URL and submit. Test Chapter Lead approval, reapproval after material edits and cancellation. Test guest, account and both modes. Save the guest receipt separately from the QR. Link a guest registration under Events using the matching verified Google account and receipt. Check a wrong receipt fails. Confirm a cancellation revokes the pass and frees the seat. Meeting links require registration and login.
+4. **D7** · At /admin/attendance create a session, grant scan or attendance access with expiry and open its register. Scan a QR photo from an assigned phone, retry it, test a different event and use a registered account to scan the fixed session code from Dashboard → Attendance. There is no location check. Test denied camera access and manual entry. Upload a first-sheet XLSX under 5 MB or paste a rectangular Sheets range including headers. Match email and attendance, inspect skipped rows and confirm. Supported values include yes/no, present/absent and 1/0. Reconcile against the paper list. Finalize after close and check reasoned corrections. CSV exports are logged.
+5. **D8** · Use a club-approved PDF or JPG at /admin/certificates. Preview long names, check print dimensions, save a template version, finalize sessions and review threshold exclusions. Issue only to test accounts. Retry once, verify one active certificate per category and one queued job per revision. Review private PDF access, revocation and reissue. The template uses the first PDF page or a JPG scaled to 842 points wide, with centered Helvetica Bold. Test supported characters before issuing. Non-Latin names may fail. Matching is based on attendance, mandatory sessions and manual selection among eligible registrants. Free positioning, custom fonts, rank fields, feedback rules and scheduled automatic issuance are not included.
+6. **D9** · Test the calendar and maps links. Exchange spreadsheets explicitly via selected range paste, XLSX import and CSV export. This does not authorize Google Drive, synchronize Forms responses or create registrations from unmatched rows. Do not share sensitive spreadsheets publicly. Review the sender separately below.
+7. **D10** · Check album permissions as a visitor, contact details, resources and announcement visibility. Rehearse Photography and Creative access. No real content has been added.
+8. **D11** · Install on Android and iOS with a trusted HTTPS build. Save one pass on a private device, go offline and reopen. Expired copies should not appear. Clear saved passes and sign out online. Saved codes use browser storage, readable on that device. Offline copies cannot know about server revocation until reconnect. The scanner always checks online. Downloaded files must be removed separately.
+9. **D12** · Follow [deployment and recovery](deployment.md). Verify backups, hosting eligibility, domain, privacy, accessibility and target-device performance. Keep public deployment disabled until manual acceptance.
+
+## Controlled sender rehearsal
+
+[Delivery.gs](../scripts/Delivery.gs) is optional and disabled by default. It has not sent any mail. Test only in isolation with a queue containing exclusively controlled recipient addresses. The sender processes the whole eligible queue and has no per-recipient sandbox. Never enable it against a shared queue for a test.
+
+- Review the Apps Script with the club account owner. Check the sender identity and authorization scopes. Deploy the reviewed app to an isolated trusted HTTPS origin. Configure a separate random DELIVERY_WORKER_SECRET on the server and in private Apps Script properties. Set DELIVERY_URL to that origin followed by /api/delivery. Do not put the server role key in Apps Script.
+- With explicit delivery approval, set server ENABLE_CERTIFICATE_MAIL and script property ENABLE_DELIVERY to true. Run deliverChapterCertificates manually once. It processes at most five claims per run while quota remains. Verify attachment, seven-day private link, ownership and revocation. Add a trigger only after acceptance. Turn both switches off to pause.
+- Unacknowledged expired leases move to review on the next claim. Inspect email_queue and certificate_deliveries in a protected admin environment before any resend. PDF preparation retries up to three attempts. Do not automatically retry uncertain sends.
+
+## Verification and recovery
+
+Local checks cover lint, TypeScript, unit tests, production build and Playwright. Disposable PostgreSQL applied migrations 0001–0010, replayed the demo seed twice and ran [policy checks](../supabase/tests/policies.sql). Simultaneous reservations accepted one of five contenders at 99/100 seats, then 100 of 100 on an empty event. The 300-row test checks matching only. Hosted OAuth, object storage, real cameras, print output, actual mail, quota behavior, backup recovery and production load remain unverified.
+
+If maintenance blocks the site, both Super Admins can reach /admin/operations. Emergency database owner recovery can set the existing site_settings maintenance value to false in SQL. Disable the sender before rollback. Before commit, use ROLLBACK on migration failure. After commit, keep maintenance on and prefer a reviewed forward fix. A code-only rollback to D3/D4 breaks old direct registration writes because 0006 deliberately revokes them. For full rollback, restore the matching pre-change database and application in isolation and reconcile later registrations before switching traffic. Never drop live records or reset the shared project.

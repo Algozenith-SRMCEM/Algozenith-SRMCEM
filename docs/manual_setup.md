@@ -1,6 +1,6 @@
 # Manual checklist by phase
 
-Record completion in the relevant PR. Never post credentials or participant data.
+Start with the [combined review checklist and migration probe](combined_review.md). Record completion in the relevant PR. Never post credentials or participant data.
 
 - [x] D0 — GitHub installation verified by branch and PR creation.
 - [ ] D0 — Confirm reviewers and require Website checks on main.

@@ -1,5 +1,7 @@
 # D4 student dashboard review
 
+Historical D4 baseline. The [combined review](combined_review.md) supersedes setup and feature limitations below.
+
 [PR #7](https://github.com/Algozenith-SRMCEM/Algozenith-SRMCEM/pull/7) targets main from feature/d4-student-dashboard. No new migrations, variables or deployment. Keep the [D2 configuration](d2_setup.md), including server-only SUPABASE_SERVICE_ROLE_KEY for pass status. If it is missing, active registrations display “Pass status unavailable”. Never expose the key to browsers.
 
 ## Local verification
