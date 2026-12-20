@@ -1,3 +1,4 @@
+import { Scanner } from "@/features/attendance/Scanner";
 import { studentRecords } from "@/features/dashboard/data";
 import { Panel } from "@/features/dashboard/Panel";
 import { checked } from "@/features/dashboard/records";
@@ -13,6 +14,7 @@ export default async function Attendance() {
   return (
     <>
       <h1 className="text-3xl font-bold">Attendance</h1>
+      <Scanner />
       <Panel title="Session records" empty="Recorded attendance will appear after the chapter checks you in or imports the register.">
         {records.map(record => (
           <li key={record.id}>

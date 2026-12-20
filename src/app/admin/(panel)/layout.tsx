@@ -20,6 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Logo />
         <nav aria-label="Admin" className="mt-6 space-y-5 text-sm">
           <Link href="/admin" className="block rounded-lg px-3 py-2 font-semibold text-white hover:bg-white/10">Overview</Link>
+          <Link href="/admin/attendance" className="block px-3 py-2 font-semibold text-white">Attendance</Link>
           {!allowed && <Link href="/admin/operations" className="block px-3 py-2 font-semibold text-white">Chapter operations</Link>}
           {groups.map((g) => (
             <div key={g}>

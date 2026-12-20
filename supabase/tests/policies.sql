@@ -250,4 +250,25 @@ end $$;
 set local role authenticated;
 select review_event('00000000000000000000000000000123',1,'cancel');
 select pg_temp.check_that(event_registration_count('00000000000000000000000000000123')=0,'event cancellation');
+
+-- Check-in needs a live event grant and is idempotent across methods.
+reset role;
+insert into event_passes(registration_id,credential_digest)
+  select id,'guest-proof' from event_registrations where email='guest@example.invalid';
+update event_sessions set qr_digest='session-proof' where title='Session';
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000005';
+select pg_temp.check_that(record_presence('00000000000000000000000000000020','scan','guest-proof')='recorded','scan');
+select pg_temp.check_that(record_presence('00000000000000000000000000000020','scan','guest-proof')='duplicate','scan retry');
+select pg_temp.check_that(record_presence('00000000000000000000000000000020','scan','bad')='invalid','invalid credential');
+do $$ begin
+  begin perform record_presence('00000000000000000000000000000020','manual',null); raise exception 'volunteer edit';
+  exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
+select pg_temp.check_that(record_presence('00000000000000000000000000000020','self','session-proof')='duplicate','self retry');
+select pg_temp.check_that(record_presence('00000000000000000000000000000020','manual',null,id,false)='conflict','require reason')
+  from event_registrations where email='guest@example.invalid';
+select pg_temp.check_that(record_presence('00000000000000000000000000000020','manual',null,id,false,'Review')='corrected','correction')
+  from event_registrations where email='guest@example.invalid';
 rollback;
