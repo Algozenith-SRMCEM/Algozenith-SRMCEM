@@ -66,3 +66,12 @@ test("phone layout keeps invitations private and tracks on Resources", async ({ 
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360);
   }
 });
+
+test("student records and settings require login on direct mobile visits", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const section of ["registrations", "passes", "attendance", "certificates", "notifications", "profile", "settings"]) {
+    await page.goto("/dashboard/" + section);
+    await expect(page).toHaveURL(/\/login(\?|$)/);
+    await expect(page.getByRole("navigation", { name: "Student dashboard" })).toHaveCount(0);
+  }
+});
