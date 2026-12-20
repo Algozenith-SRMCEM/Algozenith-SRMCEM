@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { Scanner } from "@/features/attendance/Scanner";
 import { studentRecords } from "@/features/dashboard/data";
 import { Panel } from "@/features/dashboard/Panel";
@@ -8,8 +9,8 @@ export const metadata = { title: "Attendance" };
 
 export default async function Attendance() {
   const { db, rows } = await studentRecords();
-  type Mark = { registration:string; session_name:string; marked:boolean; recorded:string; finalized:boolean };
-  const records = checked(await db.rpc("my_attendance").returns<Mark[]>());
+  const marks = z.array(z.object({ registration:z.string(), session_name:z.string(), marked:z.boolean(), recorded:z.string(), finalized:z.boolean() }));
+  const records = marks.parse(checked(await db.rpc("my_attendance")));
   const finalized = records.filter(mark => mark.finalized);
   return (
     <>
