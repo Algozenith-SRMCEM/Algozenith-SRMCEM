@@ -8,3 +8,10 @@ test("confirm only unambiguous matches within the event", () => {
   expect(matches.map(m => m.error)).toEqual(["","Duplicate email","Duplicate email","Conflict","No registration"]);
   expect(matches.flatMap(m => m.entry ?? [])).toEqual([{id:"a",present:true}]);
 });
+
+test("300 rows reconcile without duplicate credit", () => {
+  const people = Array.from({length:300}, (_,i) => ({id:String(i), email:i+"@example.invalid", full_name:"Test"}));
+  const input = people.map(p=>[p.email,"yes"]);
+  expect(matchRows(input,people,0,1).filter(r=>r.entry)).toHaveLength(300);
+  expect(matchRows(input,people.map(p=>({...p,present:true})),0,1).filter(r=>r.entry)).toHaveLength(0);
+});

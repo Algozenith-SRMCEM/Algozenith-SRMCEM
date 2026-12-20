@@ -1,3 +1,4 @@
+import { ClearPasses, SavePass } from "@/features/events/Offline";
 import { signEvent, digest, signingReady, qrImage } from "@/features/events/credentials";
 import { Pass } from "@/features/events/Pass";
 import { ButtonLink } from "@/components/ui/Button";
@@ -28,6 +29,7 @@ export default async function Passes() {
   return (
     <>
       <h1 className="text-3xl font-bold">My passes</h1>
+      {passes || !active.length ? <ClearPasses active={[...images.keys()]} /> : null}
       <Panel title="Upcoming and ongoing events" empty="No active registrations. Register for an event to see its pass status here."
         action={<ButtonLink href="/events">Browse events</ButtonLink>}>
         {active.map(({ id, events }) => events && (
@@ -38,6 +40,7 @@ export default async function Passes() {
             <h3 className="text-xl font-bold">{events.title}</h3>
             <p>{formatDate(events.starts_at, true)} IST · {events.venue || "Venue to be announced"}</p>
             {images.has(id) ? <Pass image={images.get(id)!} /> : <p>Contact the organizer for check-in instructions.</p>}
+            {images.has(id) && <SavePass id={id} image={images.get(id)!} title={events.title} until={events.ends_at ? Date.parse(events.ends_at) : Date.parse(events.starts_at)+10800000} />}
             <ButtonLink href={`/events/${events.slug}`} variant="secondary">Event details</ButtonLink>
           </li>
         ))}
