@@ -27,7 +27,7 @@ export function SectionHeading({ title, text, dark, action }: {
     <div className="mb-10 flex flex-wrap items-end justify-between gap-4 sm:mb-12">
       <div className="max-w-2xl">
         <h2 className="text-[var(--text-heading)] font-extrabold leading-[1.1] tracking-[-0.02em]">{title}</h2>
-        {text && <p className={cn("mt-3 text-base leading-relaxed", dark ? "text-slate-300" : "text-mute")}>{text}</p>}
+        {text && <p className={cn("mt-3 text-base leading-relaxed", dark ? "text-white/90" : "text-mute")}>{text}</p>}
       </div>
       {action}
     </div>

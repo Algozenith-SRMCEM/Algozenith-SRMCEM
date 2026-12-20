@@ -13,7 +13,7 @@ export function Footer({ settings }: { settings: Record<string, string> }) {
   ].filter((s) => settings[s.key]);
 
   return (
-    <footer className="bg-navy text-slate-300">
+    <footer className="bg-navy text-surface/90">
       <Container className="grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
           <Logo dark />

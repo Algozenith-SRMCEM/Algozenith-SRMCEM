@@ -4,16 +4,16 @@
 
 @layer base {
   :root {
-    --paper: #f5f2ea;
+    --paper: #f3e3d0;
     --surface: #ffffff;
-    --ink: #0f1f1a;
-    --accent: #c9f558;
-    --sky: #c6c9ff;
-    --hair: #d4d7d6;
-    --color-background: #f5f2ea;
-    --color-foreground: #0f1f1a;
+    --ink: #283947;
+    --accent: #aacddc;
+    --sky: #81a6c6;
+    --hair: #d2c4b4;
+    --color-background: #f3e3d0;
+    --color-foreground: #283947;
     --color-card: #ffffff;
-    --color-muted-foreground: #52605b;
+    --color-muted-foreground: #4e606e;
     --text-heading: clamp(1.75rem, 3vw, 2.25rem);
     --text-body: 1.0625rem;
     --text-sm: 0.875rem;

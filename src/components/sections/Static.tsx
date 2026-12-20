@@ -47,10 +47,10 @@ export function Philosophies() {
       <SectionHeading dark title="Four ideas we build on" />
       <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {philosophies.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="border-t border-white/20 pt-6">
-            <Icon className="h-6 w-6 text-brand" aria-hidden />
+          <li key={title} className="border-t border-white/25 pt-6">
+            <Icon className="h-6 w-6 text-sky" aria-hidden />
             <h3 className="mt-4 text-lg font-bold text-white">{title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-300">{text}</p>
+            <p className="mt-2 text-sm leading-relaxed text-white/90">{text}</p>
           </li>
         ))}
       </ul>
@@ -89,12 +89,12 @@ export function Domains() {
 
 export function JoinCta() {
   return (
-    <Section tone="dark">
+    <Section tone="dark2">
       <div className="mx-auto max-w-3xl text-center">
         <h2 className="text-[var(--text-heading)] font-extrabold leading-[1.08] tracking-[-0.02em] sm:text-5xl">
           Help run the chapter
         </h2>
-        <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-300">
+        <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/90">
           Plan events, mentor students, design posters or photograph workshops with the organizing team.
         </p>
         <div className="mt-8 flex flex-wrap gap-4 justify-center">

@@ -23,7 +23,7 @@ if (!env.NEXT_TEST_WASM && !canLoadNativeWindowsSwc()) {
     const wasmDir = path.dirname(require.resolve("@next/swc-wasm-nodejs/package.json"));
     env.NEXT_TEST_WASM = "1";
     env.NEXT_TEST_WASM_DIR = wasmDir;
-    if (!args.includes("--webpack") && !args.includes("--turbopack")) {
+    if ((args[0] === "dev" || args[0] === "build") && !args.includes("--webpack") && !args.includes("--turbopack")) {
       args.push("--webpack");
     }
     console.warn("[next-run] Native Windows SWC blocked; falling back to @next/swc-wasm-nodejs with --webpack.");

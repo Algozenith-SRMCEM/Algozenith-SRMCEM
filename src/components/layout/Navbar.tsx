@@ -103,7 +103,7 @@ function Navigation({ signedIn, pathname }: { signedIn: boolean; pathname: strin
           </ul>
         </nav>
         <div className="hidden lg:block">
-          <ButtonLink href={cta.href} variant="dark">{cta.label}</ButtonLink>
+          <ButtonLink href={cta.href} variant="dark" className="bg-navy-2 hover:bg-navy">{cta.label}</ButtonLink>
         </div>
         <button
           className="grid h-11 w-11 place-items-center rounded-none border border-ink bg-white text-ink shadow-brutal-sm lg:hidden"
