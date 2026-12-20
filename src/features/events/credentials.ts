@@ -6,7 +6,7 @@ export function signingReady() {
   return (process.env.EVENT_PASS_SECRET?.length ?? 0) >= 32;
 }
 
-export function signEvent(purpose: "registration" | "entry" | "cancel" | "session", value: string) {
+export function signEvent(purpose: "registration" | "entry" | "cancel" | "session" | "download", value: string) {
   if (!signingReady()) throw new Error("Pass signing unavailable");
   return createHmac("sha256", process.env.EVENT_PASS_SECRET!).update(purpose + ":" + value).digest("hex");
 }

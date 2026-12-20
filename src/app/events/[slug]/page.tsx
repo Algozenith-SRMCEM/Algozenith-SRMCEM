@@ -27,6 +27,9 @@ export default async function EventPage({ params }: { params: Promise<Params> })
   const e = await fetchOne<EventRow>("events", "slug", slug, { status: "published" });
   if (!e) notFound();
 
+  const stamp = (date: string) => new Date(date).toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  const calendar = new URLSearchParams({ action:"TEMPLATE",text:e.title,location:e.venue ?? "",
+    dates:stamp(e.starts_at)+"/"+stamp(e.ends_at ?? new Date(Date.parse(e.starts_at)+3*3600000).toISOString()) });
   const status = eventStatus(e.starts_at, e.ends_at);
   const deadlinePassed = e.registration_deadline ? new Date(e.registration_deadline) < new Date() : status !== "Upcoming";
   const user = isSupabaseConfigured() ? await getUser() : null;
@@ -61,6 +64,10 @@ export default async function EventPage({ params }: { params: Promise<Params> })
               {e.speaker_name && <Info icon={User} label="Speaker">{e.speaker_name}</Info>}
               {e.eligibility && <Info icon={ListChecks} label="Eligibility">{e.eligibility}</Info>}
             </dl>
+            {!e.cancelled_at && <div className="mt-5 flex flex-wrap gap-5">
+              <a className="underline" href={"https://calendar.google.com/calendar/render?"+calendar} target="_blank" rel="noreferrer">Add to Google Calendar</a>
+              {e.venue && !/online|virtual|https?:/i.test(e.venue) && <a className="underline" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.venue)} target="_blank" rel="noreferrer">Find venue</a>}
+            </div>}
             {e.description && <div className="mt-8 whitespace-pre-line leading-relaxed text-slate-700">{e.description}</div>}
             {e.speaker_bio && <><h2 className="mt-10 text-xl font-extrabold">About the speaker</h2><p className="mt-2 text-slate-700">{e.speaker_bio}</p></>}
             {docs.length > 0 && <><h2 className="mt-10 text-xl font-extrabold">Related documents</h2><ul className="mt-3 space-y-2">{docs.map((d) => <li key={d.id}><a className="text-brand underline" href={d.url} target="_blank" rel="noopener noreferrer">{d.title}</a></li>)}</ul></>}

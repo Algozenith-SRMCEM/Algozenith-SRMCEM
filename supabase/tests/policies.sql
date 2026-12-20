@@ -288,4 +288,18 @@ begin
 end $$;
 reset role;
 select pg_temp.check_that((select count(*)=1 from email_queue where status='pending'),'one pending delivery');
+set local role service_role;
+do $$ declare item record; begin
+  select * into strict item from claim_delivery();
+  if exists(select from claim_delivery()) then raise exception 'leased twice'; end if;
+  if finish_delivery(item.job,gen_random_uuid(),'sent') then raise exception 'wrong lease'; end if;
+  if not finish_delivery(item.job,item.lease,'sent') then raise exception 'ack failed'; end if;
+  if finish_delivery(item.job,item.lease,'sent') then raise exception 'duplicate ack'; end if;
+end $$;
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000005';
+do $$ begin
+  begin perform * from registration_export('00000000000000000000000000000010'); raise exception 'volunteer exported';
+  exception when insufficient_privilege then null; end;
+end $$;
 rollback;

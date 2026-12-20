@@ -39,6 +39,7 @@ export default async function Attendance({ searchParams }: { searchParams: Promi
   return (
     <div className="max-w-3xl space-y-5 [overflow-wrap:anywhere]">
       <h1 className="text-3xl font-bold">Attendance</h1>
+      {role !== "VIEWER" && <details className={card}><summary>Export registrations for Excel or Sheets</summary>{events?.map(e => <a key={e.id} className="block underline" download href={`/admin/export/events/${e.id}`}>{e.title} · CSV</a>)}</details>}
       {sp.error && <p role="alert">Check access, window times and pass configuration. Finalize only after closing.</p>}
       {sp.saved && <p role="status">Changes saved.</p>}
       {superAdmin && <>

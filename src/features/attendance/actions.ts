@@ -69,13 +69,13 @@ export async function manual(form: FormData) {
   return error ? "denied" : String(data);
 }
 
-export async function importRows(session: string, input: unknown) {
+export async function importRows(session: string, input: unknown, source: "xlsx" | "sheets") {
   await requireAdmin({ write: true });
   const parsed = z.array(z.object({ id: z.uuid(), present: z.boolean() })).min(1).max(1000).safeParse(input);
   if (!parsed.success) return "Invalid rows";
   const db = await createClient();
   const { error, data } = await db.rpc("apply_register", {
-    session_key: session, entries: parsed.data, checksum: digest(JSON.stringify(parsed.data)), method: "xlsx",
+    session_key: session, entries: parsed.data, checksum: digest(JSON.stringify(parsed.data)), method: source === "sheets" ? "sheets" : "xlsx",
   });
   if (error) return "Import refused. Refresh and check existing attendance or access.";
   revalidatePath(board);
