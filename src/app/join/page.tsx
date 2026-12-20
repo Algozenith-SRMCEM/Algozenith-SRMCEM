@@ -9,7 +9,7 @@ export default function JoinPage() {
     <>
       <PageHeader title="Join Organizing Team" text="Help run workshops, contests and chapter activities. Students can attend events without applying. Applications do not grant staff access." />
       <Section tone="light">
-        <div className="mx-auto max-w-3xl rounded-xl border border-line bg-white p-6 sm:p-8"><JoinForm /></div>
+        <div className="mx-auto max-w-3xl rounded-none border border-ink bg-white p-6 shadow-brutal-lg sm:p-8"><JoinForm /></div>
       </Section>
     </>
   );

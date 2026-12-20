@@ -12,10 +12,18 @@ export function Pagination({ page, total, pageSize, basePath, params }: {
     return `${basePath}?${sp.toString()}`;
   };
   return (
-    <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-3 text-sm">
-      {page > 1 && <Link className="rounded-lg border border-line bg-white px-4 py-2 hover:border-brand" href={href(page - 1)}>Previous</Link>}
-      <span className="text-slate-600">Page {page} of {pages}</span>
-      {page < pages && <Link className="rounded-lg border border-line bg-white px-4 py-2 hover:border-brand" href={href(page + 1)}>Next</Link>}
+    <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-3 font-ui text-sm">
+      {page > 1 && (
+        <Link className="rounded-none border border-ink bg-white px-4 py-2 font-medium text-ink shadow-brutal-sm transition-colors duration-150 hover:bg-brand" href={href(page - 1)}>
+          Previous
+        </Link>
+      )}
+      <span className="tabular-nums text-mute">Page {page} of {pages}</span>
+      {page < pages && (
+        <Link className="rounded-none border border-ink bg-white px-4 py-2 font-medium text-ink shadow-brutal-sm transition-colors duration-150 hover:bg-brand" href={href(page + 1)}>
+          Next
+        </Link>
+      )}
     </nav>
   );
 }

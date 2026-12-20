@@ -11,7 +11,7 @@ export default async function ContactPage() {
   return (
     <>
       <PageHeader title="Contact us" text="Questions about events, membership or collaborations? Send us a message." />
-      <Section tone="light"><div className="mx-auto max-w-2xl rounded-xl border border-line bg-white p-6 sm:p-8"><address className="mb-6 space-y-2 not-italic">
+      <Section tone="light"><div className="mx-auto max-w-2xl rounded-none border border-ink bg-white p-6 shadow-brutal-lg sm:p-8"><address className="mb-6 space-y-2 not-italic">
         {settings.contact_email && <a className="block underline" href={"mailto:"+settings.contact_email}>{settings.contact_email}</a>}
         {settings.contact_phone && <p>{settings.contact_phone}</p>}
         {settings.address && <p>{settings.address}</p>}

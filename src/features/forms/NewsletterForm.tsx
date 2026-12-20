@@ -25,7 +25,7 @@ export function NewsletterForm() {
       <label htmlFor="nl-email" className="sr-only">Email address</label>
       <div className="flex gap-2">
         <input id="nl-email" name="email" type="email" required placeholder="you@srmcem.ac.in" className="input" />
-        <button disabled={pending} className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60">Subscribe</button>
+        <button disabled={pending} className="min-h-11 shrink-0 rounded-none border border-ink bg-brand px-4 font-ui text-sm font-semibold text-ink shadow-brutal-sm transition-colors duration-150 hover:bg-brand-dark disabled:opacity-60">Subscribe</button>
       </div>
       <input name="company_website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       <label className="flex items-start gap-2 text-xs text-slate-300">

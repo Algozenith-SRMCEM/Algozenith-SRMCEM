@@ -21,7 +21,7 @@ export function GalleryGrid({ items }: { items: MediaItem[] }) {
       <ul className="columns-2 gap-3 md:columns-3 lg:columns-4">
         {items.map((m, i) => (
           <li key={m.id} className="mb-3 break-inside-avoid">
-            <button onClick={() => setOpen(i)} className="relative block w-full overflow-hidden rounded-xl bg-slate-200" aria-label={`Open photo${m.caption ? `: ${m.caption}` : ""}`}>
+            <button onClick={() => setOpen(i)} className="relative block w-full overflow-hidden rounded-none border border-ink bg-surface shadow-brutal-sm" aria-label={`Open photo${m.caption ? `: ${m.caption}` : ""}`}>
               <Image src={m.url} alt={m.caption ?? "Chapter photo"} width={600} height={450} className="h-auto w-full" loading="lazy" />
             </button>
           </li>

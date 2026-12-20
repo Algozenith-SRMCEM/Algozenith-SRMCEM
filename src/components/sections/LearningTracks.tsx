@@ -108,7 +108,7 @@ export function LearningTracks() {
             aria-live="polite"
             className="grid grid-cols-1 gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_1.15fr] lg:items-center"
           >
-            <div>
+            <div className="min-w-0">
               <h2 className="text-2xl font-bold text-ink">{active.label}</h2>
               <p className="mt-3 text-base leading-relaxed text-mute">{active.summary}</p>
               <Link
@@ -118,7 +118,7 @@ export function LearningTracks() {
                 Open track <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
-            <div className="overflow-hidden rounded-none border border-ink bg-navy p-4 shadow-brutal-sm sm:p-5">
+            <div className="min-w-0 overflow-hidden rounded-none border border-ink bg-navy p-4 shadow-brutal-sm sm:p-5">
               <pre className="overflow-x-auto font-mono text-[13px] leading-6 text-slate-200">
                 <code>{active.snippet}</code>
               </pre>

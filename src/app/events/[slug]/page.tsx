@@ -58,9 +58,9 @@ export default async function EventPage({ params }: { params: Promise<Params> })
       <Section tone="white">
         <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
           <div>
-            <p className="text-sm font-semibold text-brand">{e.category} &middot; {status}{e.is_demo ? " &middot; Demo content" : ""}</p>
-            <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{e.title}</h1>
-            <dl className="mt-6 grid gap-3 text-sm text-slate-700 sm:grid-cols-2">
+            <p className="inline-block border border-ink bg-brand px-2.5 py-0.5 font-ui text-xs font-semibold text-ink">{e.category} &middot; {status}{e.is_demo ? " &middot; Demo content" : ""}</p>
+            <h1 className="mt-2 text-3xl font-extrabold text-ink sm:text-4xl">{e.title}</h1>
+            <dl className="mt-6 grid gap-3 text-sm text-ink/85 sm:grid-cols-2">
               <Info icon={Calendar} label="When">{formatDate(e.starts_at, true)}{e.ends_at ? ` to ${formatDate(e.ends_at, true)}` : ""}</Info>
               <Info icon={MapPin} label="Where">{e.venue ?? "To be announced"}</Info>
               {e.speaker_name && <Info icon={User} label="Speaker">{e.speaker_name}</Info>}
@@ -70,14 +70,14 @@ export default async function EventPage({ params }: { params: Promise<Params> })
               <a className="underline" href={"https://calendar.google.com/calendar/render?"+calendar} target="_blank" rel="noreferrer">Add to Google Calendar</a>
               {e.venue && !/online|virtual|https?:/i.test(e.venue) && <a className="underline" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.venue)} target="_blank" rel="noreferrer">Find venue</a>}
             </div>}
-            {e.description && <div className="mt-8 whitespace-pre-line leading-relaxed text-slate-700">{e.description}</div>}
-            {e.speaker_bio && <><h2 className="mt-10 text-xl font-extrabold">About the speaker</h2><p className="mt-2 text-slate-700">{e.speaker_bio}</p></>}
-            {docs.length > 0 && <><h2 className="mt-10 text-xl font-extrabold">Related documents</h2><ul className="mt-3 space-y-2">{docs.map((d) => <li key={d.id}><a className="text-brand underline" href={d.url} target="_blank" rel="noopener noreferrer">{d.title}</a></li>)}</ul></>}
-            {e.recap && <><h2 className="mt-10 text-xl font-extrabold">Event recap</h2><p className="mt-2 whitespace-pre-line text-slate-700">{e.recap}</p></>}
-            {photos.length > 0 && <><h2 className="mt-10 text-xl font-extrabold">Event gallery</h2><ul className="mt-3 grid grid-cols-3 gap-2">{photos.map((p) => <li key={p.id}><Link href="/gallery"><span className="sr-only">{p.caption}</span><div className="aspect-square rounded-lg bg-cover bg-center" style={{ backgroundImage: `url(${p.url})` }} /></Link></li>)}</ul></>}
+            {e.description && <div className="mt-8 whitespace-pre-line leading-relaxed text-ink/85">{e.description}</div>}
+            {e.speaker_bio && <><h2 className="mt-10 text-xl font-extrabold text-ink">About the speaker</h2><p className="mt-2 text-ink/85">{e.speaker_bio}</p></>}
+            {docs.length > 0 && <><h2 className="mt-10 text-xl font-extrabold text-ink">Related documents</h2><ul className="mt-3 space-y-2">{docs.map((d) => <li key={d.id}><a className="text-ink underline underline-offset-4 hover:bg-brand" href={d.url} target="_blank" rel="noopener noreferrer">{d.title}</a></li>)}</ul></>}
+            {e.recap && <><h2 className="mt-10 text-xl font-extrabold text-ink">Event recap</h2><p className="mt-2 whitespace-pre-line text-ink/85">{e.recap}</p></>}
+            {photos.length > 0 && <><h2 className="mt-10 text-xl font-extrabold text-ink">Event gallery</h2><ul className="mt-3 grid grid-cols-3 gap-2">{photos.map((p) => <li key={p.id}><Link href="/gallery"><span className="sr-only">{p.caption}</span><div className="aspect-square border border-ink bg-cover bg-center shadow-brutal-sm" style={{ backgroundImage: `url(${p.url})` }} /></Link></li>)}</ul></>}
           </div>
           <aside className="lg:sticky lg:top-28 lg:self-start">
-            <div className="rounded-xl border border-line bg-surface p-6">
+            <div className="rounded-none border border-ink bg-surface p-6 shadow-brutal-lg">
               <h2 className="font-heading text-xl font-extrabold">Registration</h2>
               <p className="mt-1 text-sm text-slate-600">{e.registration_deadline ? `Closes ${formatDate(e.registration_deadline, true)}` : "Open until the event starts"}</p>
               <div className="mt-5">
@@ -106,5 +106,5 @@ export default async function EventPage({ params }: { params: Promise<Params> })
 }
 
 function Info({ icon: Icon, label, children }: { icon: React.ComponentType<{ className?: string }>; label: string; children: React.ReactNode }) {
-  return <div className="flex gap-3"><Icon className="mt-0.5 h-4 w-4 shrink-0 text-brand" /><div><dt className="font-semibold">{label}</dt><dd>{children}</dd></div></div>;
+  return <div className="flex gap-3"><Icon className="mt-0.5 h-4 w-4 shrink-0 text-ink" /><div><dt className="font-semibold text-ink">{label}</dt><dd>{children}</dd></div></div>;
 }

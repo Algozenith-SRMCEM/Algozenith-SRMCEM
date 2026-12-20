@@ -4,19 +4,22 @@ import { Container } from "@/components/ui/Section";
 
 export function Hero() {
   return (
-    <section className="border-b border-ink bg-surface pb-16 pt-32 text-center text-ink sm:pb-24 sm:pt-40">
+    <section className="border-b border-ink bg-surface pb-20 pt-32 text-center text-ink sm:pb-28 sm:pt-40">
       <Container>
-        <p className="mb-7 font-ui text-xs font-bold uppercase tracking-[0.16em]">AlgoZenith · SRMCEM Chapter</p>
-        <h1 className="chapter-title text-[clamp(2.6rem,8vw,6.5rem)] font-extrabold leading-[1.06] tracking-tight">
-          Your Tech Journey <br />
-          <span className="bg-[linear-gradient(transparent_62%,#C6C9FF_62%)]">Starts Here.</span>
+        <h1 className="mx-auto max-w-5xl text-[clamp(2.65rem,7.5vw,6.25rem)] font-extrabold leading-[1.04] tracking-[-0.025em] text-ink">
+          Your Tech Journey{" "}
+          <span className="underline decoration-[#C6C9FF] decoration-[0.18em] underline-offset-[-0.06em] [text-decoration-skip-ink:none]">Starts Here.</span>
         </h1>
-        <p className="mx-auto mt-7 max-w-xl text-lg text-mute">
+        <p className="mx-auto mt-7 max-w-xl text-base leading-relaxed text-mute sm:text-lg">
           Practice DSA with peers, build your first web app and find teammates for your next hackathon in Lucknow.
         </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <ButtonLink href="/events" className="text-base">Explore Events <ArrowUpRight aria-hidden size={18} /></ButtonLink>
-          <ButtonLink href="/community" variant="secondary" className="text-base">Join Community</ButtonLink>
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+          <ButtonLink href="/events" className="px-6 py-3 text-base">
+            Explore Events <ArrowUpRight aria-hidden size={18} />
+          </ButtonLink>
+          <ButtonLink href="/community" variant="secondary" className="px-6 py-3 text-base">
+            Join Community
+          </ButtonLink>
         </div>
       </Container>
     </section>

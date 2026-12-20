@@ -20,10 +20,10 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         {rows.length ? (
           <ul className="grid gap-5 md:grid-cols-2">
             {rows.map((o) => (
-              <li key={o.id} className="flex flex-col rounded-xl border border-line bg-white p-6">
-                <p className="text-xs font-semibold text-brand">{o.category} &middot; {o.source}</p>
-                <h3 className="mt-1 text-lg font-bold">{o.title}</h3>
-                <p className="mt-2 text-sm text-slate-600">{o.description}</p>
+              <li key={o.id} className="flex flex-col rounded-none border border-ink bg-white p-6 shadow-brutal-lg">
+                <p className="font-ui text-xs font-semibold text-ink">{o.category} &middot; {o.source}</p>
+                <h3 className="mt-1 text-lg font-bold text-ink">{o.title}</h3>
+                <p className="mt-2 text-sm text-mute">{o.description}</p>
                 {o.eligibility && <p className="mt-2 text-sm"><strong>Eligibility:</strong> {o.eligibility}</p>}
                 <p className="mt-2 text-sm"><strong>Deadline:</strong> {formatDate(o.deadline)}</p>
                 <div className="mt-auto pt-4"><ButtonLink href={o.apply_url}>Apply on official site</ButtonLink></div>

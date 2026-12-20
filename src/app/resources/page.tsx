@@ -41,27 +41,27 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Pr
       <LearningTracks />
       <Section tone="light">
         <FilterBar basePath="/resources" q={q} active={category} categories={cats.map((c) => ({ value: c.id, label: c.name }))} extra={{ type, sort }} />
-        <div className="mb-6 flex flex-wrap gap-4 text-sm">
-          <span className="font-semibold">Type:</span>
+        <div className="mb-6 flex flex-wrap items-center gap-3 font-ui text-sm">
+          <span className="font-semibold text-ink">Type:</span>
           {[["", "All"], ...types.map((t) => [t, t.toUpperCase()])].map(([v, l]) => (
-            <a key={l} href={`/resources?${new URLSearchParams({ ...(q ? { q } : {}), ...(category ? { category } : {}), ...(v ? { type: v } : {}), sort }).toString()}`} className={(type ?? "") === v ? "font-bold text-brand" : "text-slate-700 hover:text-brand"}>{l}</a>
+            <a key={l} href={`/resources?${new URLSearchParams({ ...(q ? { q } : {}), ...(category ? { category } : {}), ...(v ? { type: v } : {}), sort }).toString()}`} className={(type ?? "") === v ? "border border-ink bg-brand px-2 py-0.5 font-semibold text-ink" : "px-1 text-mute hover:text-ink"}>{l}</a>
           ))}
-          <span className="ml-auto flex gap-3"><span className="font-semibold">Sort:</span>
-            <a href={`/resources?${new URLSearchParams({ ...(q ? { q } : {}), ...(category ? { category } : {}), ...(type ? { type } : {}), sort: "new" })}`} className={sort === "new" ? "font-bold text-brand" : ""}>Newest</a>
-            <a href={`/resources?${new URLSearchParams({ ...(q ? { q } : {}), ...(category ? { category } : {}), ...(type ? { type } : {}), sort: "az" })}`} className={sort === "az" ? "font-bold text-brand" : ""}>A to Z</a>
+          <span className="ml-auto flex items-center gap-3"><span className="font-semibold text-ink">Sort:</span>
+            <a href={`/resources?${new URLSearchParams({ ...(q ? { q } : {}), ...(category ? { category } : {}), ...(type ? { type } : {}), sort: "new" })}`} className={sort === "new" ? "border border-ink bg-brand px-2 py-0.5 font-semibold text-ink" : "text-mute hover:text-ink"}>Newest</a>
+            <a href={`/resources?${new URLSearchParams({ ...(q ? { q } : {}), ...(category ? { category } : {}), ...(type ? { type } : {}), sort: "az" })}`} className={sort === "az" ? "border border-ink bg-brand px-2 py-0.5 font-semibold text-ink" : "text-mute hover:text-ink"}>A to Z</a>
           </span>
         </div>
         {rows.length ? (
           <>
-            <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {rows.map((r) => {
                 const Icon = icons[r.resource_type] ?? FileText;
                 return (
-                  <li key={r.id} className="flex flex-col rounded-xl border border-line bg-white p-5">
-                    <div className="flex items-center gap-2 text-xs text-slate-500"><Icon className="h-4 w-4 text-brand" />{r.resource_type.toUpperCase()} &middot; {formatDate(r.created_at)}</div>
-                    <h3 className="mt-2 text-lg font-bold leading-snug">{r.title}</h3>
-                    <p className="mt-2 line-clamp-3 text-sm text-slate-600">{r.description}</p>
-                    {r.tags && <ul className="mt-3 flex flex-wrap gap-1.5">{r.tags.map((t) => <li key={t} className="rounded bg-surface px-2 py-0.5 text-xs">{t}</li>)}</ul>}
+                  <li key={r.id} className="flex flex-col rounded-none border border-ink bg-white p-5 shadow-brutal-lg">
+                    <div className="flex items-center gap-2 font-ui text-xs text-mute"><Icon className="h-4 w-4 text-ink" />{r.resource_type.toUpperCase()} &middot; {formatDate(r.created_at)}</div>
+                    <h3 className="mt-2 text-lg font-bold leading-snug text-ink">{r.title}</h3>
+                    <p className="mt-2 line-clamp-3 text-sm text-mute">{r.description}</p>
+                    {r.tags && <ul className="mt-3 flex flex-wrap gap-1.5">{r.tags.map((t) => <li key={t} className="rounded-none border border-line bg-surface px-2 py-0.5 font-ui text-xs text-ink">{t}</li>)}</ul>}
                     <div className="mt-auto flex flex-wrap gap-2 pt-4">
                       <ButtonLink href={`/resources/${r.id}/download`}>{r.file_path ? "Download" : "Open link"}</ButtonLink>
                       {user && <ToggleButton variant="secondary" initial={saved.has(r.id)} onLabel="Saved" offLabel="Save" action={toggleSavedResource.bind(null, r.id)} />}

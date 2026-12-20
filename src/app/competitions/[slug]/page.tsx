@@ -47,11 +47,11 @@ export default async function CompetitionPage({ params }: { params: Promise<Para
         <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
           <div className="space-y-8">
             <div>
-              <p className="text-sm font-semibold text-brand">{c.kind}{c.is_demo ? " · Demo content" : ""}</p>
-              <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{c.title}</h1>
-              <p className="mt-4 whitespace-pre-line leading-relaxed text-slate-700">{c.description}</p>
+              <p className="inline-block border border-ink bg-brand px-2.5 py-0.5 font-ui text-xs font-semibold text-ink">{c.kind}{c.is_demo ? " · Demo content" : ""}</p>
+              <h1 className="mt-2 text-3xl font-extrabold text-ink sm:text-4xl">{c.title}</h1>
+              <p className="mt-4 whitespace-pre-line leading-relaxed text-ink/85">{c.description}</p>
             </div>
-            <dl className="grid gap-4 rounded-xl border border-line bg-surface p-5 text-sm sm:grid-cols-2">
+            <dl className="grid gap-4 rounded-none border border-ink bg-surface p-5 text-sm shadow-brutal-sm sm:grid-cols-2">
               <div><dt className="font-semibold">Registration</dt><dd>{formatDate(c.registration_opens)} to {formatDate(c.registration_closes)}</dd></div>
               <div><dt className="font-semibold">Submission deadline</dt><dd>{formatDate(c.submission_deadline, true)}</dd></div>
               <div><dt className="font-semibold">Team size</dt><dd>{c.min_team_size} to {c.max_team_size} members</dd></div>
@@ -69,7 +69,7 @@ export default async function CompetitionPage({ params }: { params: Promise<Para
             )}
           </div>
           <aside className="lg:sticky lg:top-28 lg:self-start">
-            <div className="rounded-xl border border-line bg-surface p-6">
+            <div className="rounded-none border border-ink bg-surface p-6 shadow-brutal-lg">
               <h2 className="font-heading text-xl font-extrabold">Team registration</h2>
               <div className="mt-4">
                 {!user ? <ButtonLink href={`/login?next=/competitions/${slug}`} className="w-full">Log in to register a team</ButtonLink>
