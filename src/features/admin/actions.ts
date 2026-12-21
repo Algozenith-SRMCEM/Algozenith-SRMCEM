@@ -60,7 +60,7 @@ export async function saveRecord(moduleKey: string, id: string | null, formData:
   const errors: string[] = [];
 
   for (const f of m.fields) {
-    const raw = formData.get(f.name);
+    const raw = f.name === "eligible_years" ? formData.getAll(f.name).join(",") : formData.get(f.name);
     try {
       if (f.type === "bool") { payload[f.name] = raw === "on"; continue; }
       if (f.type === "image" || f.type === "file") {
@@ -83,6 +83,25 @@ export async function saveRecord(moduleKey: string, id: string | null, formData:
       else payload[f.name] = text;
     } catch (e) { errors.push(e instanceof Error ? e.message : `${f.label} is invalid.`); }
   }
+  const questions: { prompt:string; options:string[] | null; required:boolean; position:number }[] = [];
+  if (moduleKey === "events") {
+    const start = String(payload.starts_at);
+    if (payload.ends_at && String(payload.ends_at) <= start) errors.push("End time must be after the start. Check both dates.");
+    if (payload.registration_deadline && String(payload.registration_deadline) > start) errors.push("Registration must close by the event start.");
+    if (payload.cancellation_deadline && String(payload.cancellation_deadline) > start) errors.push("Cancellation must close by the event start.");
+    if (!id) {
+      const prompts = formData.getAll("prompt"), choices = formData.getAll("options");
+      const required = new Set(formData.getAll("required"));
+      if (prompts.length > 20) errors.push("Add at most 20 questions at once.");
+      formData.getAll("questionId").forEach((key, position) => {
+        const prompt = String(prompts[position] ?? "").trim();
+        const options = String(choices[position] ?? "").split("\n").map(o => o.trim()).filter(Boolean);
+        if (!prompt || prompt.length > 200 || options.length > 20 || options.some(o => o.length > 100))
+          errors.push("Check question " + (position+1) + ". Use a prompt and at most 20 choices of 100 characters each.");
+        questions.push({prompt,options: options.length ? options : null,required:required.has(key),position});
+      });
+    }
+  }
   if (errors.length) redirect(`/admin/${moduleKey}/${id ?? "new"}?error=${encodeURIComponent(errors[0])}`);
 
   if (m.slugFrom && !id) payload.slug = `${slugify(String(payload[m.slugFrom] ?? ""))}-${Math.random().toString(36).slice(2, 6)}`;
@@ -90,11 +109,20 @@ export async function saveRecord(moduleKey: string, id: string | null, formData:
   const { data, error } = id
     ? await supabase.from(m.table).update(payload).eq("id", id).select("id").maybeSingle()
     : await supabase.from(m.table).insert(payload).select("id").single();
+  if (moduleKey === "events" && error?.code === "PGRST204")
+    redirect("/admin/events?error=Check+Supabase+migration+0012+and+refresh+the+schema+cache");
   if (error || !data) redirect(`/admin/${moduleKey}/${id ?? "new"}?error=${encodeURIComponent("Save failed. You may not have permission, or a value is duplicated.")}`);
 
   await audit(id ? "update" : "create", moduleKey, data.id);
   revalidatePath(`/admin/${moduleKey}`);
   revalidatePath("/", "layout");
+  if (moduleKey === "events") {
+    if (questions.length) {
+      const { error } = await supabase.from("registration_questions").insert(questions.map(q => ({...q,event_id:data.id})));
+      if (error) redirect(`/admin/events/${data.id}?error=Draft+saved+but+questions+failed.+Add+them+below+before+submitting.`);
+    }
+    redirect(`/admin/events/${data.id}?saved=1`);
+  }
   redirect(`/admin/${moduleKey}?saved=1`);
 }
 

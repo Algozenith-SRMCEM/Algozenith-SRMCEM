@@ -10,7 +10,7 @@ export async function EventReview({ id, revision, status, submitted, cancelled }
   const { data: lead } = await db.from("role_assignments").select("role").eq("role", "chapter_lead")
     .eq("user_id", (await db.auth.getUser()).data.user!.id).is("revoked_at", null).maybeSingle();
   const { data: canReview } = await db.rpc("is_super");
-  const { data: questions, error: questionError } = await db.from("registration_questions").select("id,prompt,required").eq("event_id", id);
+  const { data: questions, error: questionError } = await db.from("registration_questions").select("id,prompt,required,options").eq("event_id", id).order("position");
   const actions = status === "draft" ? submitted ? canReview ? ["approve", "return"] : [] : ["submit"]
     : status === "published" && lead ? ["cancel", "archive"] : [];
   return (
@@ -23,7 +23,8 @@ export async function EventReview({ id, revision, status, submitted, cancelled }
       </form>}
       {questionError ? <p role="alert">Could not load registration questions. Refresh before review.</p> :
         <p>Saved registration questions: {questions?.length ?? 0}</p>}
-      {questions?.map(q => <p key={q.id}>{q.prompt}{q.required && " *"}</p>)}
+      {questions?.map(q => <p key={q.id}>{q.prompt}{q.required && " *"}{Array.isArray(q.options) && <span className="block text-sm">{q.options.join(" · ")}</span>}</p>)}
+      {submitted && <p>Return this event to draft before adding more questions.</p>}
       {status === "draft" && !submitted && <details>
         <summary>Add a registration question</summary>
         <p>Click Add question for each prompt. Only questions listed above are saved.</p>

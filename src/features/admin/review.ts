@@ -9,7 +9,15 @@ export async function review(id: string, revision: number, decision: string) {
   await requireAdmin({ superOnly: true });
   const db = await createClient();
   const { error } = await db.rpc("review_event", { target: id, expected: revision, decision });
-  if (error) redirect("/admin/events?error=Check+role,+revision+or+event+end+time");
+  if (error) {
+    const message = error.code === "42501" ? "Review denied. Check your lead role and migration 0011." :
+      error.code === "P0002" ? "Revision changed or event unavailable. Reload the latest draft." :
+      error.message === "Invalid schedule" ? "Check event dates and deadlines." :
+      error.message === "Seats already allocated" ? "Capacity is below the existing registration count." :
+      decision === "archive" ? "Only completed published events can be archived." :
+      "Review failed (" + error.code + "). Refresh and check the submission status.";
+    redirect(`/admin/events/${id}?error=${encodeURIComponent(message)}`);
+  }
   revalidatePath("/", "layout");
 }
 

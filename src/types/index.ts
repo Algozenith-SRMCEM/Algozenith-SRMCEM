@@ -1,4 +1,5 @@
 export interface EventRow {
+  event_mode?: "Offline" | "Online" | "Hybrid" | null;
   registration_mode: "guest" | "account" | "both"; eligible_years: number[] | null;
   cancelled_at: string | null; cancellation_deadline: string | null;
   id: string; slug: string; title: string; description: string | null; category: string;
