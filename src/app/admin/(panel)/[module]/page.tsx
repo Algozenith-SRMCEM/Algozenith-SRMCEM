@@ -27,7 +27,15 @@ export default async function ModuleListPage({ params, searchParams }: { params:
 
   const supabase = await createClient();
   let query = supabase.from(m.table).select("*", { count: "exact" });
-  if (status && m.statusField) query = query.eq(m.statusField, status);
+  if (key === "events" && status) {
+    if (status === "cancelled") query = query.not("cancelled_at", "is", null);
+    else {
+      query = query.is("cancelled_at", null);
+      if (status === "pending_approval" || status === "draft")
+        query = query.eq("status", "draft").eq("submitted", status === "pending_approval");
+      else query = query.eq("status",status);
+    }
+  } else if (status && m.statusField) query = query.eq(m.statusField, status);
   if (q && m.searchColumn) query = query.ilike(m.searchColumn, `%${q.replace(/[%,()]/g, " ")}%`);
   if (m.order) query = query.order(m.order.column, { ascending: m.order.ascending });
   const from = (page - 1) * PAGE;
@@ -67,7 +75,9 @@ export default async function ModuleListPage({ params, searchParams }: { params:
               const id = String(r.id);
               return (
                 <tr key={id} className="border-t border-line align-top">
-                  {m.columns.map((c) => <td key={c} className="max-w-xs truncate px-4 py-3 capitalize-none">{show(r[c], c)}</td>)}
+                  {m.columns.map((c) => <td key={c} className="max-w-xs truncate px-4 py-3 capitalize-none">{key === "events" && c === "status"
+                    ? <span className="inline-block rounded-full border border-line bg-surface px-3 py-1 text-xs font-bold capitalize">{r.cancelled_at ? "Cancelled" : r.submitted ? "Pending approval" : String(r.status)}</span>
+                    : show(r[c], c)}</td>)}
                   <td className="whitespace-nowrap px-4 py-3">
                     <div className="flex flex-wrap items-center gap-3">
                       {(m.fields.length > 0) && <Link className="font-semibold text-ink underline" href={`/admin/${key}/${id}`}>{writable ? "Edit" : "View"}</Link>}

@@ -19,7 +19,7 @@ export const recyclable = new Set(["resources", "announcements", "mentors", "ach
 const CONTENT = ["draft", "published", "archived"];
 
 export const modules: AdminModule[] = [
-  { key: "events", label: "Events", table: "events", titleField: "title", group: "Content", slugFrom: "title", statusField: "status", statuses: CONTENT, publishedStatus: "published", searchColumn: "title",
+  { key: "events", label: "Events", table: "events", titleField: "title", group: "Content", slugFrom: "title", statusField: "status", statuses: ["draft","pending_approval","published","cancelled","archived"], publishedStatus: "published", searchColumn: "title",
     columns: ["title", "category", "starts_at", "status"], order: { column: "starts_at", ascending: false },
     fields: [
       { name: "title", label: "Title", type: "text", required: true },
@@ -28,6 +28,7 @@ export const modules: AdminModule[] = [
       { name: "banner_url", label: "Banner image", type: "image" },
       { name: "starts_at", label: "Starts at", type: "datetime", required: true },
       { name: "ends_at", label: "Ends at", type: "datetime" },
+      { name: "event_mode", label: "Event mode", type: "select", required: true, options: ["Offline","Online","Hybrid"] },
       { name: "venue", label: "Venue", type: "text" },
       { name: "speaker_name", label: "Speaker", type: "text" },
       { name: "speaker_bio", label: "Speaker bio", type: "textarea" },
@@ -35,8 +36,8 @@ export const modules: AdminModule[] = [
       { name: "registration_deadline", label: "Registration deadline", type: "datetime" },
       { name: "capacity", label: "Capacity (blank = unlimited)", type: "number" },
       { name: "registration_mode", label: "Registration mode", type: "select", required: true, options: ["both","guest","account"] },
-      { name: "eligible_years", label: "Eligible years (comma-separated, blank for all)", type: "text" },
-      { name: "cancellation_deadline", label: "Cancellation deadline (IST)", type: "datetime" },
+      { name: "eligible_years", label: "Eligible years", type: "text" },
+      { name: "cancellation_deadline", label: "Cancellation deadline", type: "datetime" },
       { name: "recap", label: "Recap", type: "textarea" },
     ] },
   { key: "competitions", label: "Competitions", table: "competitions", titleField: "title", group: "Content", slugFrom: "title", statusField: "status", statuses: CONTENT, publishedStatus: "published", searchColumn: "title",

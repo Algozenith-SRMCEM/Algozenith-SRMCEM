@@ -31,18 +31,24 @@ export default async function EventPage({ params }: { params: Promise<Params> })
   const calendar = new URLSearchParams({ action:"TEMPLATE",text:e.title,location:e.venue ?? "",
     dates:stamp(e.starts_at)+"/"+stamp(e.ends_at ?? new Date(Date.parse(e.starts_at)+3*3600000).toISOString()) });
   const status = eventStatus(e.starts_at, e.ends_at);
-  const deadlinePassed = e.registration_deadline ? new Date(e.registration_deadline) < new Date() : status !== "Upcoming";
+  const deadlinePassed = new Date() >= new Date(e.registration_deadline ?? e.starts_at);
   const user = isSupabaseConfigured() ? await getUser() : null;
-  let registered = false; let full = false; let defaults = {};
+  let registered = false; let remaining: number | null = null;
+  if (e.capacity && isSupabaseConfigured()) {
+    const { data: count } = await (await createClient()).rpc("event_registration_count", { p_event_id: e.id });
+    if (typeof count === "number") remaining = Math.max(0, e.capacity - count);
+  }
+  const full = remaining === 0;
+  let defaults = {};
   if (user) {
     const supabase = await createClient();
-    const [{ data: reg }, { data: prof }, { data: n }] = await Promise.all([
+    const [{ data: reg }, { data: prof }] = await Promise.all([
       supabase.from("event_registrations").select("id").eq("event_id", e.id).eq("user_id", user.id).neq("status","cancelled").maybeSingle(),
       supabase.from("profiles").select("full_name,college_email,institution,roll_number,phone,branch,year").eq("id", user.id).maybeSingle(),
-      e.capacity ? supabase.rpc("event_registration_count", { p_event_id: e.id }) : Promise.resolve({ data: 0 }),
+
     ]);
     registered = Boolean(reg);
-    full = Boolean(e.capacity && typeof n === "number" && n >= e.capacity);
+
     defaults = { institution: prof?.institution ?? "", roll: prof?.roll_number ?? "", fullName: prof?.full_name ?? "", email: user.email ?? "", phone: prof?.phone ?? "", branch: prof?.branch ?? "", year: prof?.year ? String(prof.year) : "" };
   }
   const meeting = registered && !e.cancelled_at
@@ -62,13 +68,13 @@ export default async function EventPage({ params }: { params: Promise<Params> })
             <h1 className="mt-2 text-3xl font-extrabold text-ink sm:text-4xl">{e.title}</h1>
             <dl className="mt-6 grid gap-3 text-sm text-ink/85 sm:grid-cols-2">
               <Info icon={Calendar} label="When">{formatDate(e.starts_at, true)}{e.ends_at ? ` to ${formatDate(e.ends_at, true)}` : ""}</Info>
-              <Info icon={MapPin} label="Where">{e.venue ?? "To be announced"}</Info>
+              <Info icon={MapPin} label="Where">{[e.event_mode,e.venue].filter(Boolean).join(" · ") || "To be announced"}</Info>
               {e.speaker_name && <Info icon={User} label="Speaker">{e.speaker_name}</Info>}
               {e.eligibility && <Info icon={ListChecks} label="Eligibility">{e.eligibility}</Info>}
             </dl>
             {!e.cancelled_at && <div className="mt-5 flex flex-wrap gap-5">
               <a className="underline" href={"https://calendar.google.com/calendar/render?"+calendar} target="_blank" rel="noreferrer">Add to Google Calendar</a>
-              {e.venue && !/online|virtual|https?:/i.test(e.venue) && <a className="underline" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.venue)} target="_blank" rel="noreferrer">Find venue</a>}
+              {e.event_mode !== "Online" && e.venue && !/online|virtual|https?:/i.test(e.venue) && <a className="underline" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.venue)} target="_blank" rel="noreferrer">Find venue</a>}
             </div>}
             {e.description && <div className="mt-8 whitespace-pre-line leading-relaxed text-ink/85">{e.description}</div>}
             {e.speaker_bio && <><h2 className="mt-10 text-xl font-extrabold text-ink">About the speaker</h2><p className="mt-2 text-ink/85">{e.speaker_bio}</p></>}
@@ -79,8 +85,9 @@ export default async function EventPage({ params }: { params: Promise<Params> })
           <aside className="lg:sticky lg:top-28 lg:self-start">
             <div className="rounded-none border border-ink bg-surface p-6 shadow-brutal-lg">
               <h2 className="font-heading text-xl font-extrabold">Registration</h2>
-              <p className="mt-1 text-sm text-slate-600">{e.registration_deadline ? `Closes ${formatDate(e.registration_deadline, true)}` : "Open until the event starts"}</p>
+              <p className="mt-1 text-sm text-slate-600">{e.registration_deadline ? `${deadlinePassed ? "Closed" : "Closes"} ${formatDate(e.registration_deadline, true)} IST` : `Registration ${deadlinePassed ? "closed" : "closes"} at the event start (IST)`}</p>
               <div className="mt-5">
+                {remaining !== null && !deadlinePassed && !e.cancelled_at && <p className="font-semibold">{remaining} of {e.capacity} seats available</p>}
                 {e.eligible_years && <p>Eligible years · {e.eligible_years.join(", ")}</p>}
                 <p className="mb-4 text-sm">Cancel before {formatDate(e.cancellation_deadline ?? e.starts_at, true)} IST</p>
                 {e.cancelled_at ? <p role="status">Event cancelled. All passes have been revoked.</p>

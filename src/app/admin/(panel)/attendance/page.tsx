@@ -1,3 +1,4 @@
+import { CreateSession } from "@/features/attendance/CreateSession";
 import Image from "next/image";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/supabase/auth";
@@ -40,18 +41,11 @@ export default async function Attendance({ searchParams }: { searchParams: Promi
     <div className="max-w-3xl space-y-5 [overflow-wrap:anywhere]">
       <h1 className="text-3xl font-bold">Attendance</h1>
       {role !== "VIEWER" && <details className={card}><summary>Export registrations for Excel or Sheets</summary>{events?.map(e => <a key={e.id} className="block underline" download href={`/admin/export/events/${e.id}`}>{e.title} · CSV</a>)}</details>}
-      {sp.error && <p role="alert">Check access, window times and pass configuration. Finalize only after closing.</p>}
+      {sp.error && <p role="alert">Check the selected grant and expiry. Attendance can only be finalized after closing.</p>}
       {sp.saved && <p role="status">Changes saved.</p>}
       {superAdmin && <>
         <details className={card}><summary>Create session</summary>
-          <form action={manageSession} className="space-y-3">
-            <input type="hidden" name="action" value="open" />{choices}
-            <label>Session name<input name="title" className="input" required maxLength={120} /></label>
-            <label>Opens (IST)<input type="datetime-local" name="starts" className="input" required /></label>
-            <label>Closes (IST)<input type="datetime-local" name="ends" className="input" required /></label>
-            <label className="block"><input type="checkbox" name="mandatory" /> Mandatory for certificates</label>
-            <button className={button}>Create session</button>
-          </form>
+          {events ? <CreateSession events={events} /> : <p role="alert">Could not load events. Refresh to retry.</p>}
         </details>
         <details className={card}><summary>Expiring event permissions</summary>
           <form action={manageSession} className="space-y-3">
@@ -75,15 +69,16 @@ export default async function Attendance({ searchParams }: { searchParams: Promi
       </>}
       <section className={card}>
         <h2 className="text-xl font-bold">Your sessions</h2>
-        {!sessions.length && <p>No assigned sessions.</p>}
-        {sessions.map(s => <Link key={s.id} className="block underline" href={"/admin/attendance?session="+s.id}>
+        {!sessions.length && <p>{superAdmin ? "No sessions yet. Create one above to open the scanner." : "No assigned sessions. Ask a lead for event access."}</p>}
+        {sessions.map(s => <Link key={s.id} className="block underline" href={"/admin/attendance?session="+s.id+"#scanner"}>
           {s.events?.title} · {s.title} · {formatDate(s.opens_at,true)} IST {s.finalized_at && "· Finalized"}
         </Link>)}
       </section>
-      {active && <section className={card}>
+      {active && <section id="scanner" className={card}>
         <h2 className="text-xl font-bold">{active.events?.title} · {active.title}</h2>
         <p>{formatDate(active.opens_at,true)} – {formatDate(active.closes_at,true)} IST</p>
-        {scan && !active.finalized_at && <Scanner key={active.id} session={active.id} />}
+        {active.finalized_at ? <p>Attendance finalized. Scanning is disabled.</p> :
+          scan && <Scanner key={active.id} session={active.id} opens={active.opens_at} closes={active.closes_at} />}
         {manage && <>
           {!active.finalized_at && signingReady() && <details><summary>Show self check-in QR</summary>
             <Image unoptimized src={await qrImage(active.id+"."+signEvent("session",active.id))} alt="Session check-in QR" width={400} height={400} />

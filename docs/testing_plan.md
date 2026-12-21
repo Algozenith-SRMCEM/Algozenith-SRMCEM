@@ -17,3 +17,5 @@ At D0 confirm the package manager and repair stale scripts. On PRs require insta
 Use controlled Chapter Lead, Technical Lead, department lead, coordinator, volunteer, SRMCEM student and external student accounts plus a signed-out guest. No hardcoded bypasses.
 
 Test Android Chrome and installed PWA, iOS Safari and installed app, desktop Chrome, Edge and Firefox. Cover 320–1920 px, keyboard, reduced motion, camera denial and offline pass access. Measure LCP below 2.5 seconds and CLS below 0.1 as targets. Validate capacity targets of 5,000 accounts and 1,000 registrations per event separately from actual traffic.
+
+For draft questions, approval filters, overnight windows, consecutive camera scans and camera fallback, use the [D5–D7 acceptance steps](manual_setup.md#event-mode-and-attendance-fixes).
