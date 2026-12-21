@@ -1,3 +1,4 @@
+import { AdminMenu, AdminLink } from "@/features/admin/Navigation";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -15,23 +16,23 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).is("user_id", null).eq("read", false);
   const groups = ["Content", "People", "Operations"] as const;
   return (
-    <div className="min-h-screen bg-surface md:grid md:grid-cols-[260px_1fr]">
-      <aside className="bg-navy p-4 text-slate-300 md:sticky md:top-20 md:h-[calc(100vh-5rem)] md:overflow-y-auto">
+    <div className="min-h-screen bg-surface md:grid md:grid-cols-[248px_minmax(0,1fr)]">
+      <aside className="bg-navy p-4 text-slate-300 md:sticky md:top-0 md:h-dvh md:overflow-y-auto">
         <Logo dark />
-        <nav aria-label="Admin" className="mt-6 space-y-5 text-sm">
-          <Link href="/admin" className="block rounded-lg px-3 py-2 font-semibold text-white hover:bg-white/10">Overview</Link>
-          <Link href="/admin/attendance" className="block px-3 py-2 font-semibold text-white">Attendance</Link>
-          {role !== "VIEWER" && <Link href="/admin/certificates" className="block px-3 py-2 font-semibold text-white">Certificates</Link>}
-          {!allowed && <Link href="/admin/operations" className="block px-3 py-2 font-semibold text-white">Chapter operations</Link>}
-          {groups.map((g) => (
-            <div key={g}>
-              <p className="px-3 pb-1 text-xs font-semibold text-slate-500">{g}</p>
-              {modules.filter((m) => m.group === g && (!allowed || allowed.includes(m.key))).map((m) => <Link key={m.key} href={`/admin/${m.key}`} className="block rounded-lg px-3 py-1.5 hover:bg-white/10 hover:text-white">{m.label}</Link>)}
-              {!allowed && g === "People" && <Link href="/admin/users" className="block rounded-lg px-3 py-1.5 hover:bg-white/10 hover:text-white">Users and roles</Link>}
-              {!allowed && g === "Operations" && <Link href="/admin/settings" className="block rounded-lg px-3 py-1.5 hover:bg-white/10 hover:text-white">Website settings</Link>}
-            </div>
+        <AdminMenu>
+          <AdminLink href="/admin">Overview</AdminLink>
+          <AdminLink href="/admin/attendance">Attendance</AdminLink>
+          {role !== "VIEWER" && <AdminLink href="/admin/certificates">Certificates</AdminLink>}
+          {!allowed && <AdminLink href="/admin/operations">Chapter operations</AdminLink>}
+          {groups.filter(g => !allowed || modules.some(m => m.group === g && allowed.includes(m.key))).map((g) => (
+            <details key={g} open className="border-t border-white/20 pt-1">
+              <summary className="cursor-pointer px-3 py-2 font-bold text-white">{g}</summary>
+              {modules.filter((m) => m.group === g && (!allowed || allowed.includes(m.key))).map((m) => <AdminLink key={m.key} href={`/admin/${m.key}`}>{m.label}</AdminLink>)}
+              {!allowed && g === "People" && <AdminLink href="/admin/users">Users and roles</AdminLink>}
+              {!allowed && g === "Operations" && <AdminLink href="/admin/settings">Website settings</AdminLink>}
+            </details>
           ))}
-        </nav>
+        </AdminMenu>
       </aside>
       <div className="min-w-0">
         <header className="flex flex-wrap gap-4 [overflow-wrap:anywhere] items-center justify-between border-b border-line bg-white px-6 py-3">
@@ -42,7 +43,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <SignOutButton />
           </div>
         </header>
-        <div className="p-6">{children}</div>
+        <div className="p-4 sm:p-6">{children}</div>
       </div>
     </div>
   );

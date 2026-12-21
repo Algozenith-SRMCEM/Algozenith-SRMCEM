@@ -15,6 +15,8 @@ test("roadmap stages are interactive", async ({ page }) => {
 test("admin and dashboard require login", async ({ page }) => {
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/login(\?|$)/);
+  await expect(page.locator("footer")).toHaveCount(0);
+  await expect(page.locator("header")).toHaveCount(0);
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/login(\?|$)/);
 });

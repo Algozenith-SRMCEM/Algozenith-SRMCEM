@@ -1,3 +1,4 @@
+import { PublicOnly } from "@/features/admin/Navigation";
 import { OfflineSupport } from "@/features/events/Offline";
 import type { Metadata } from "next";
 import { Eczar, Inter, Mukta } from "next/font/google";
@@ -30,9 +31,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <OfflineSupport userId={user?.id} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
-        <Navbar signedIn={Boolean(user)} />
+        <PublicOnly><Navbar signedIn={Boolean(user)} /></PublicOnly>
         <main id="main">{children}</main>
-        <Footer settings={settings} />
+        <PublicOnly><Footer settings={settings} /></PublicOnly>
       </body>
     </html>
   );
