@@ -154,6 +154,19 @@ do $$ declare target uuid:='00000000000000000000000000000011'; begin
   exception when insufficient_privilege then null; end;
 end $$;
 select pg_temp.check_that(exists(select from events where slug='draft' and status='published' and not submitted),'co-lead approval');
+do $$ declare target uuid := '00000000000000000000000000000011'; begin
+  update events set event_mode='Hybrid' where id=target;
+  perform pg_temp.check_that(exists(select from events where id=target and status='draft'
+    and revision=3 and not submitted),'format change requires approval');
+  perform review_event(target,3,'submit');
+  perform review_event(target,3,'approve');
+  begin
+    perform open_session(target,gen_random_uuid(),'Overnight','2026-12-20T23:00+05:30','2026-12-20T01:00+05:30',true,'invalid-window');
+    raise exception 'accepted backwards session';
+  exception when check_violation then null; end;
+  perform open_session(target,gen_random_uuid(),'Overnight','2026-12-20T23:00+05:30','2026-12-21T01:00+05:30',true,'valid-window');
+  perform pg_temp.check_that(exists(select 1 from event_sessions where title='Overnight' and event_id=target),'lead can open overnight session');
+end $$;
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000003';
 
 -- Google invitations are matched against the verified identity, not editable metadata.

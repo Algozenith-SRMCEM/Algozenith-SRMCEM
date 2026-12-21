@@ -19,3 +19,6 @@ Planning complete. [D0](d0_audit.md) merged via [PR #3](https://github.com/Algoz
 | D12 | d12-production-readiness | Acceptance tests, recovery drill and human review precede public launch |
 
 Preserve approved components and deferred roadmap work. Remove unrelated LMS progress, integrated practice and obsolete dependencies only after checking references.
+
+### D5–D7 testing fixes
+PRs #7 and #8 merged. Admin navigation, event workflow and attendance scanner updates are in review. Follow [0012 acceptance](manual_setup.md#event-mode-and-attendance-fixes). Hosted session save and phone camera checks remain pending. Capacity, cancellation and guest linking acceptance remain deferred.

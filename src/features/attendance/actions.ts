@@ -1,5 +1,6 @@
 "use server";
 
+import { sessionError, sessionWindow } from "./window";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
@@ -14,6 +15,27 @@ function result(ok: boolean) {
   redirect(board + (ok ? "?saved=1" : "?error=1"));
 }
 
+export async function createSession(form: FormData) {
+  await requireAdmin({superOnly: true, write: true});
+  const target = String(form.get("event") ?? "");
+  const label = String(form.get("title") ?? "").trim();
+  if (!z.uuid().safeParse(target).success) return { error: "Select a published event." };
+  if (!label || label.length > 120) return { error: "Enter a session name of 1–120 characters." };
+  const start = String(form.get("starts")), end = String(form.get("ends"));
+  const invalid = sessionWindow(start, end);
+  if (invalid) return { error: invalid };
+  if (!signingReady()) return { error: "Set the server EVENT_PASS_SECRET (at least 32 characters) and restart the app." };
+  const id = randomUUID();
+  const db = await createClient();
+  const { error } = await db.rpc("open_session", {
+    target, session_key: id, label, starts: start + "+05:30", ends: end + "+05:30",
+    required: form.has("mandatory"), qr: digest(signEvent("session", id)),
+  });
+  if (error) return { error: sessionError(error.code) };
+  revalidatePath(board);
+  return { id };
+}
+
 export async function manageSession(form: FormData) {
   const action = form.get("action");
   await requireAdmin({ superOnly: action !== "finalize", write: true });
@@ -22,13 +44,6 @@ export async function manageSession(form: FormData) {
   const time = (key: string) => String(form.get(key)) + "+05:30";
   if (action === "finalize") {
     const { error } = await db.rpc("finalize_session", { session_key: form.get("session") });
-    result(!error);
-  } else if (action === "open" && signingReady()) {
-    const id = randomUUID();
-    const { error } = await db.rpc("open_session", {
-      target, session_key: id, label: form.get("title"), starts: time("starts"), ends: time("ends"),
-      required: form.has("mandatory"), qr: digest(signEvent("session", id)),
-    });
     result(!error);
   } else if (action === "grant" || action === "withdraw") {
     const { error } = await db.rpc("grant_operation", {
